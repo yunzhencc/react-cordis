@@ -4,7 +4,7 @@
   "private": true,
   "exports": "./src/index.ts",
   "dependencies": {
-    "@deepseek-ai/cordis-plugin-include": "1.0.10",
+    "@deepseek-ai/cordis-plugin-include": "1.2.1",
     "@react-cordis/boot": "workspace:*",
     "yaml": "^2.9.1"
   }

@@ -5,16 +5,21 @@
   "exports": {
     ".": "./src/index.tsx"
   },
+  "peerDependencies": {
+    "react": ">=19.2.3 <20"
+  },
   "dependencies": {
     "@deepseek-ai/cordis": "^4.2.1",
     "@react-cordis/renderer": "workspace:*",
     "@react-cordis/slots": "workspace:*",
-    "react": "^19.3.1",
     "react-router-dom": "^7.18.8"
   },
   "cordis": {
     "inject": [
       "@react-cordis/renderer"
     ]
+  },
+  "devDependencies": {
+    "react": "^19.3.1"
   }
 }

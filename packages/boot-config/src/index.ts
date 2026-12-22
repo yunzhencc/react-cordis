@@ -35,7 +35,7 @@ export function loadWebBootGraph(configPath: string, onFile?: (path: string) => 
         value.insert.forEach(validateRow);
       }
     }
-    rows = applyEntryPatches(rows as Parameters<typeof applyEntryPatches>[0], patches as PatchOptions[], (message, ...args) => console.warn(message, ...args)) as WebBootEntry[];
+    rows = applyEntryPatches(rows as Parameters<typeof applyEntryPatches>[0], patches as PatchOptions[], (message, ...args) => console.warn(message, ...args)).data as WebBootEntry[];
   };
   for (const name of options.bundles ?? []) {
     const packagePath = findPackageJSON(name, pathToFileURL(configPath));

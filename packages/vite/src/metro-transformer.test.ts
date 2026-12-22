@@ -14,11 +14,11 @@ it('rewrites only the official Loader dynamic import fallbacks', () => {
   const source = readFileSync(loaderPath, 'utf8');
   const transformed = transformer.transformLoaderSource(source);
 
-  expect(source.match(/await import\(/g)).toHaveLength(2);
+  expect(source.match(/await import\(/g)).toHaveLength(3);
   expect(transformed).not.toContain('await import(');
-  expect(transformed.match(/await __cordisMetroDynamicImport\(/g)).toHaveLength(2);
-  expect(transformed).toContain('this.ctx.loader.internal.import(name, this.ctx.baseUrl, {})');
-  expect(transformed).toContain('this.parent.tree.import(candidate.name, this.getOuterStack)');
+  expect(transformed.match(/await __cordisMetroDynamicImport\(/g)).toHaveLength(3);
+  expect(transformed).toContain('this.ctx.loader.internal.import(name, parent, {})');
+  expect(transformed).toContain('this.parent.tree.import(this.options.name, this.getOuterStack)');
   expect(transformed).toContain('import(name, getOuterStack)');
 });
 

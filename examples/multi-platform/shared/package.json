@@ -8,12 +8,12 @@
     "./dom": "./src/dom.tsx"
   },
   "peerDependencies": {
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
+    "react": ">=19.2.3 <20",
+    "react-dom": ">=19.2.3 <20",
     "react-native": "0.86.3"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@examples/multi-platform-product-shell": "workspace:*",
     "@react-cordis/boot": "workspace:*",

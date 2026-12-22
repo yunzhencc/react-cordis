@@ -89,7 +89,7 @@ export class I18nRuntime {
 
     void this.instance.init({
       fallbackLng: locale => this.fallbackChain(locale),
-      initImmediate: false,
+      initAsync: false,
       interpolation: { escapeValue: false },
       lng: localeKey(this.resolveActive()),
       load: 'currentOnly',

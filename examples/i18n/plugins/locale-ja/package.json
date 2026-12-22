@@ -6,7 +6,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/i18n-greeting": "workspace:*",
     "@examples/i18n-page": "workspace:*",
     "@react-cordis/i18n": "workspace:*"
