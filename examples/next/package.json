@@ -10,14 +10,14 @@
     "start": "next start --port 3002"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@react-cordis/boot": "workspace:*",
     "@react-cordis/renderer": "workspace:*",
-    "next": "16.3.5",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "server-only": "0.0.1"
   },
   "devDependencies": {

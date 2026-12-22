@@ -19,8 +19,8 @@
     "@react-cordis/renderer": "workspace:*",
     "@react-cordis/router": "workspace:*",
     "@react-cordis/theme": "workspace:*",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@react-cordis/vite": "workspace:*"

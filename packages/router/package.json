@@ -6,11 +6,11 @@
     ".": "./src/index.tsx"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/cordis": "^4.2.1",
     "@react-cordis/renderer": "workspace:*",
     "@react-cordis/slots": "workspace:*",
-    "react": "^19.2.8",
-    "react-router-dom": "^7.18.3"
+    "react": "^19.3.1",
+    "react-router-dom": "^7.18.8"
   },
   "cordis": {
     "inject": [

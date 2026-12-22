@@ -11,15 +11,15 @@
     "start": "node .output/server/index.mjs"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@react-cordis/boot": "workspace:*",
     "@react-cordis/renderer": "workspace:*",
-    "@tanstack/react-router": "1.170.35",
-    "@tanstack/react-start": "1.168.52",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@react-cordis/boot-config": "workspace:*",

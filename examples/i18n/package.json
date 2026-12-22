@@ -13,12 +13,12 @@
     "@react-cordis/boot": "workspace:*",
     "@react-cordis/i18n": "workspace:*",
     "@react-cordis/renderer": "workspace:*",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@react-cordis/boot-config": "workspace:*",
     "@react-cordis/vite": "workspace:*",
-    "i18next": "^25.8.13"
+    "i18next": "^27.2.16"
   }
 }
