@@ -1,3 +1,6 @@
+minimumReleaseAgeExclude:
+  - vite@8.4.5
+
 packages:
   - examples/*
   - examples/*/apps/*

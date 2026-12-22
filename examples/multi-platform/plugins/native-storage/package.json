@@ -6,14 +6,14 @@
     ".": "./src/index.ts"
   },
   "peerDependencies": {
-    "expo": "~57.0.20",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-native": "0.86.3"
+    "expo": "~58.1.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2"
   },
   "dependencies": {
     "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-storage": "workspace:*",
-    "expo-sqlite": "~57.0.2"
+    "expo-sqlite": "~58.0.19"
   }
 }

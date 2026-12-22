@@ -69,18 +69,18 @@ function Shell({ controls, i18n }: { controls: FavoritesControls; i18n: I18nRunt
   };
 
   return (
-    <YStack gap="$6">
-      <YStack gap="$2">
-        <Text color="$blue10" fontWeight="700">{t('brand')}</Text>
-        <H1 size="$9">{t('title')}</H1>
-        <Paragraph color="$gray10">{t('description')}</Paragraph>
+    <YStack gap="6">
+      <YStack gap="2">
+        <Text color="blue10" fontWeight="700">{t('brand')}</Text>
+        <H1 size="9">{t('title')}</H1>
+        <Paragraph color="gray10">{t('description')}</Paragraph>
       </YStack>
-      <XStack alignItems="center" gap="$3" flexWrap="wrap">
+      <XStack alignItems="center" gap="3" flexWrap="wrap">
         <Text>{t('language')}</Text>
         {languages.map(language => (
           <Button
             key={language.id}
-            size="$3"
+            size="sm"
             theme={i18n.locale === language.id ? 'blue' : undefined}
             aria-pressed={i18n.locale === language.id}
             accessibilityState={{ selected: i18n.locale === language.id }}
@@ -91,11 +91,11 @@ function Shell({ controls, i18n }: { controls: FavoritesControls; i18n: I18nRunt
           </Button>
         ))}
       </XStack>
-      <YStack borderWidth={1} borderColor="$gray5" borderRadius="$5" padding="$4" gap="$3" backgroundColor="$background">
-        <XStack alignItems="center" justifyContent="space-between" gap="$3" flexWrap="wrap">
-          <YStack gap="$1">
+      <YStack borderWidth={1} borderColor="gray5" borderRadius="5" padding="4" gap="3" backgroundColor="background">
+        <XStack alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
+          <YStack gap="1">
             <Text fontWeight="700">{t('feature')}</Text>
-            <Text color="$gray10">
+            <Text color="gray10">
               {t(enabled ? 'enabled' : 'disabled')}
               {' '}
               ·
@@ -107,10 +107,10 @@ function Shell({ controls, i18n }: { controls: FavoritesControls; i18n: I18nRunt
             {t(busy ? 'switching' : enabled ? 'disable' : 'enable')}
           </Button>
         </XStack>
-        {error ? <Text color="$red10" role="alert">{t(error)}</Text> : null}
+        {error ? <Text color="red10" role="alert">{t(error)}</Text> : null}
       </YStack>
       <Slot name="favorites.content" />
-      {!enabled && <Paragraph color="$gray10">{t('paused')}</Paragraph>}
+      {!enabled && <Paragraph color="gray10">{t('paused')}</Paragraph>}
     </YStack>
   );
 }

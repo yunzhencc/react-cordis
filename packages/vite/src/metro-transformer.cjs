@@ -12,6 +12,7 @@ Object.assign(exports, defaultTransformer);
 exports.transformLoaderSource = (source) => {
   const withoutEvaluator = removeEagerLoaderEvaluator(source);
   return `const __cordisMetroDynamicImport = () => Promise.reject(new Error("Cordis Metro requires a static loader registry"));\n${withoutEvaluator
+    .replace(/^import (\w+) from "node:(?:url|fs|fs\/promises|path|timers\/promises)";$/gm, 'const $1 = new Proxy({}, { get() { throw new Error("Cordis Metro requires a static loader registry"); } });')
     .replaceAll('process.versions.node', '"0.0.0"')
     .replaceAll('process.execArgv', '[]')
     .replaceAll('process.env.CORDIS_SHARED', 'undefined')

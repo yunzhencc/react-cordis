@@ -20,10 +20,10 @@ declare module 'tamagui' {
 export function Frame({ children, host }: { children: ReactNode; host: string }) {
   return (
     <TamaguiProvider config={config} defaultTheme="light">
-      <ScrollView flex={1} backgroundColor="$gray2" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <YStack width="100%" maxWidth={760} alignSelf="center" padding="$5" paddingTop="$9" gap="$7">
+      <ScrollView flex={1} backgroundColor="gray2" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+        <YStack width="100%" maxWidth={760} alignSelf="center" padding="5" paddingTop="9" gap="7">
           {children}
-          <Text color="$gray9" fontSize="$2">{host}</Text>
+          <Text color="gray9" fontSize="2">{host}</Text>
         </YStack>
       </ScrollView>
     </TamaguiProvider>

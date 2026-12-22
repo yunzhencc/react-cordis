@@ -46,12 +46,12 @@ function FavoritesPage({ service }: { service: Favorites }) {
   });
 
   return (
-    <YStack gap="$4">
+    <YStack gap="4">
       <XStack alignItems="center" justifyContent="space-between">
-        <H2 size="$6">{t('title')}</H2>
-        <Text color="$gray10">{t('count', { count: items.length })}</Text>
+        <H2 size="6">{t('title')}</H2>
+        <Text color="gray10">{t('count', { count: items.length })}</Text>
       </XStack>
-      <YStack gap="$3">
+      <YStack gap="3">
         <Input aria-label={t('titleLabel')} placeholder={t('titlePlaceholder')} value={title} onChangeText={setTitle} maxLength={200} />
         <Input
           aria-label={t('urlLabel')}
@@ -67,16 +67,16 @@ function FavoritesPage({ service }: { service: Favorites }) {
           }}
         />
         <Button theme="blue" disabled={busy || !title.trim() || !url.trim()} onPress={() => { void add(); }}>{t('add')}</Button>
-        {error ? <Text color="$red10" role="alert">{t(error)}</Text> : null}
+        {error ? <Text color="red10" role="alert">{t(error)}</Text> : null}
       </YStack>
-      {items.length === 0 && <Paragraph color="$gray10">{t('empty')}</Paragraph>}
+      {items.length === 0 && <Paragraph color="gray10">{t('empty')}</Paragraph>}
       {items.map(item => (
-        <XStack key={item.url} gap="$3" alignItems="center" padding="$4" borderRadius="$4" backgroundColor="$background" borderWidth={1} borderColor="$gray5">
-          <YStack flex={1} gap="$1" minWidth={0}>
+        <XStack key={item.url} gap="3" alignItems="center" padding="4" borderRadius="4" backgroundColor="background" borderWidth={1} borderColor="gray5">
+          <YStack flex={1} gap="1" minWidth={0}>
             <Text fontWeight="600">{item.title}</Text>
-            <Text color="$gray10" numberOfLines={1}>{item.url}</Text>
+            <Text color="gray10" numberOfLines={1}>{item.url}</Text>
           </YStack>
-          <Button size="$3" disabled={busy} aria-label={t('removeLabel', { title: item.title })} onPress={() => { void run(() => service.remove(item.url)); }}>{t('remove')}</Button>
+          <Button size="sm" disabled={busy} aria-label={t('removeLabel', { title: item.title })} onPress={() => { void run(() => service.remove(item.url)); }}>{t('remove')}</Button>
         </XStack>
       ))}
     </YStack>

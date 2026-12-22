@@ -16,6 +16,8 @@ it('rewrites only the official Loader dynamic import fallbacks', () => {
 
   expect(source.match(/await import\(/g)).toHaveLength(3);
   expect(transformed).not.toContain('await import(');
+  expect(transformed).not.toMatch(/from "node:(?:url|fs|path|timers)/);
+  expect(transformed).toContain('import { createRequire } from "node:module"');
   expect(transformed.match(/await __cordisMetroDynamicImport\(/g)).toHaveLength(3);
   expect(transformed).toContain('this.ctx.loader.internal.import(name, parent, {})');
   expect(transformed).toContain('this.parent.tree.import(this.options.name, this.getOuterStack)');
