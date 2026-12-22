@@ -59,6 +59,7 @@ it('browserizes the official Loader unless the target is Node', () => {
   const node = Reflect.apply(cordisWebBoot({ target: 'node' }).config, undefined, []);
 
   expect(browser.define).toEqual({
+    'process.platform': '"browser"',
     'process.versions.node': '"0.0.0"',
     'process.execArgv': '[]',
     'process.env.CORDIS_SHARED': 'undefined',

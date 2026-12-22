@@ -108,6 +108,7 @@ export function cordisWebBoot({
       ...(browser
         ? {
             define: {
+              'process.platform': JSON.stringify('browser'),
               'process.versions.node': JSON.stringify('0.0.0'),
               'process.execArgv': '[]',
               'process.env.CORDIS_SHARED': 'undefined',
