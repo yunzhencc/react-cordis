@@ -25,7 +25,10 @@ const Null = () => null;
 
 beforeEach(() => {
   localStorage.clear();
-  Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+  Object.defineProperty(navigator, 'languages', {
+    configurable: true,
+    value: ['zh-CN'],
+  });
 });
 
 async function bootRenderer() {
@@ -63,7 +66,12 @@ describe('ui renderer', () => {
       }, []);
       return <>Healthy</>;
     };
-    ctx.slots.register({ name: 'root', children: { 'settings.section': { kind: 'list', scope: 'root' } } }, () => <main><Slot name="settings.section" /></main>);
+    ctx.slots.register({
+      name: 'root',
+      children: {
+        'settings.section': { kind: 'list', scope: 'root' },
+      },
+    }, () => <main><Slot name="settings.section" /></main>);
     let remove = ctx.slots.register({ name: 'settings.section', id: 'section' }, Section);
     ctx.slots.register({ name: 'settings.section', id: 'healthy' }, Healthy);
     const container = document.createElement('div');
@@ -133,7 +141,12 @@ describe('ui renderer', () => {
 
   it('lets ownership assembly errors escape nested entry boundaries', async () => {
     const { ctx, dispose } = await bootRenderer();
-    ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, () => <Slot name="host" />);
+    ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, () => <Slot name="host" />);
     ctx.slots.register({ name: 'host' }, () => <Slot name="missing" />);
     try {
       await expect(act(async () => {
@@ -207,7 +220,9 @@ describe('ui renderer', () => {
 
     expect(() => ctx.slots.register({
       name: 'root',
-      children: { child: { kind: 'single', scope: 'root' } },
+      children: {
+        child: { kind: 'single', scope: 'root' },
+      },
     }, Null)).toThrow(failure);
 
     expect(ctx.slots.entries('root')).toEqual([]);
@@ -223,7 +238,12 @@ describe('ui renderer', () => {
 
   it('removes a contribution when its caller fiber is disposed', async () => {
     const { ctx, dispose } = await bootRenderer();
-    ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
+    ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
     const fiber = ctx.plugin({
       inject: ['slots'],
       apply(pluginCtx) {
@@ -242,7 +262,9 @@ describe('ui renderer', () => {
     const { ctx, dispose } = await bootRenderer();
     const registerDeclaration = () => ctx.slots.register({
       name: 'root',
-      children: { host: { kind: 'single', scope: 'root' } },
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
     }, Null);
     let removeDeclaration = registerDeclaration();
     let runs = 0;
@@ -277,7 +299,12 @@ describe('ui renderer', () => {
       };
     });
 
-    const remove = ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
+    const remove = ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
 
     expect(active).toBe(0);
     remove();
@@ -287,14 +314,24 @@ describe('ui renderer', () => {
   it('stops an injection after its callback throws', async () => {
     const { ctx, dispose } = await bootRenderer();
     let runs = 0;
-    const disposeRoot = ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
+    const disposeRoot = ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
 
     expect(() => ctx.slots.inject('host', () => {
       runs += 1;
       throw new Error('broken');
     })).toThrow('broken');
     disposeRoot();
-    ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
+    ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
 
     expect(runs).toBe(1);
     await dispose();
@@ -304,7 +341,9 @@ describe('ui renderer', () => {
     const { ctx, dispose } = await bootRenderer();
     const removeDeclaration = ctx.slots.register({
       name: 'root',
-      children: { host: { kind: 'single', scope: 'root' } },
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
     }, Null);
     let removeReplacement = () => {};
     let runs = 0;
@@ -317,7 +356,9 @@ describe('ui renderer', () => {
             removeDeclaration();
             removeReplacement = ctx.slots.register({
               name: 'root',
-              children: { host: { kind: 'single', scope: 'root' } },
+              children: {
+                host: { kind: 'single', scope: 'root' },
+              },
             }, Null);
           };
         });
@@ -337,7 +378,12 @@ describe('ui renderer', () => {
     const { ctx, dispose } = await bootRenderer();
     const Frame = () => <main><Slot name="host" /></main>;
     const Host = () => <h1>Settings</h1>;
-    ctx.slots.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Frame);
+    ctx.slots.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Frame);
     ctx.slots.register({ name: 'host' }, Host);
     const container = document.createElement('div');
 
@@ -376,11 +422,18 @@ describe('ui renderer', () => {
 
   it.each(['registration', 'owner'] as const)('notifies every cascading slot removal from a %s', async (source) => {
     const { ctx, dispose } = await bootRenderer();
-    const children = { host: { kind: 'single', scope: 'root' } } as const;
+    const children = {
+      host: { kind: 'single', scope: 'root' },
+    } as const;
     const remove = source === 'registration'
       ? ctx.slots.register({ name: 'root', children }, Null)
       : ctx.slots.createOwner('frame', children).dispose;
-    ctx.slots.register({ name: 'host', children: { child: { kind: 'single', scope: 'root' } } }, Null);
+    ctx.slots.register({
+      name: 'host',
+      children: {
+        child: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
     ctx.slots.register({ name: 'child' }, Null);
     const observed = ['host', 'child'] as const;
     const versions = observed.map(name => ctx.slots.version(name));
@@ -397,7 +450,9 @@ describe('ui renderer', () => {
       expect(ctx.slots.version(name)).toBeGreaterThan(versions[index]!);
     unsubscribe.forEach(stop => stop());
     const previousVersion = ctx.slots.version('child');
-    const replacement = ctx.slots.createOwner('replacement', { child: { kind: 'single', scope: 'root' } });
+    const replacement = ctx.slots.createOwner('replacement', {
+      child: { kind: 'single', scope: 'root' },
+    });
     const replacementVersion = ctx.slots.version('child');
     expect(replacementVersion).toBeGreaterThan(previousVersion);
     replacement.dispose();

@@ -5,8 +5,17 @@
   "exports": {
     ".": "./src/index.tsx"
   },
+  "cordis": {
+    "inject": [
+      "@react-cordis/i18n",
+      "@react-cordis/renderer",
+      "@react-cordis/router"
+    ]
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/router-app-layout": "workspace:*",
     "@react-cordis/i18n": "workspace:*",
     "@react-cordis/renderer": "workspace:*",
@@ -16,12 +25,5 @@
     "react": "^19.3.1",
     "react-i18next": "^18.0.4",
     "react-router-dom": "^7.18.8"
-  },
-  "cordis": {
-    "inject": [
-      "@react-cordis/i18n",
-      "@react-cordis/renderer",
-      "@react-cordis/router"
-    ]
   }
 }

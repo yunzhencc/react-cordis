@@ -21,11 +21,20 @@ async function bootAppearance() {
   for (const module of [
     { apply: applyI18n },
     { inject: rendererInject, apply: applyRenderer },
-    { inject: ['slots', 'uiRenderer'], apply: applyRouter },
+    {
+      inject: ['slots', 'uiRenderer'],
+      apply: applyRouter,
+    },
     appLayout,
-    { inject: ['routes', 'slots', 'i18n'], apply: applySettingsLayout },
+    {
+      inject: ['routes', 'slots', 'i18n'],
+      apply: applySettingsLayout,
+    },
     { apply: applyTheme },
-    { inject: ['settings', 'theme', 'i18n'], apply },
+    {
+      inject: ['settings', 'theme', 'i18n'],
+      apply,
+    },
   ]) {
     const fiber = ctx.plugin(module);
     fibers.push(fiber);
@@ -44,8 +53,15 @@ async function bootAppearance() {
 describe('appearance settings extension', () => {
   beforeEach(() => {
     localStorage.clear();
-    Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
-    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      value: ['zh-CN'],
+    });
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
   });
 
   afterEach(() => {
@@ -56,12 +72,14 @@ describe('appearance settings extension', () => {
     const { ctx, container, dispose } = await bootAppearance();
     let unmount!: () => void;
 
-    expect(ctx.settings.snapshot()).toMatchObject([{
-      id: 'appearance',
-      group: { id: 'personal', label: 'Personal', order: 100 },
-      label: 'Appearance',
-      order: 100,
-    }]);
+    expect(ctx.settings.snapshot()).toMatchObject([
+      {
+        id: 'appearance',
+        group: { id: 'personal', label: 'Personal', order: 100 },
+        label: 'Appearance',
+        order: 100,
+      },
+    ]);
 
     await act(async () => {
       unmount = ctx.uiRenderer.mount(container);

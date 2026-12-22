@@ -7,7 +7,14 @@ it('keeps the runnable router example under examples/router', () => {
   expect(existsSync(new URL('../examples/router/cordis.yml', import.meta.url))).toBe(true);
 });
 
-it.each(['app-layout', 'dashboard', 'settings-general', 'settings-appearance', 'settings-language', 'settings-layout'])('keeps the %s plugin with the router example', (plugin) => {
+it.each([
+  'app-layout',
+  'dashboard',
+  'settings-general',
+  'settings-appearance',
+  'settings-language',
+  'settings-layout',
+])('keeps the %s plugin with the router example', (plugin) => {
   expect(existsSync(new URL(`../examples/router/plugins/${plugin}/package.json`, import.meta.url))).toBe(true);
   expect(existsSync(new URL(`../packages/${plugin}/package.json`, import.meta.url))).toBe(false);
 });

@@ -23,7 +23,12 @@ export function apply(ctx: Context) {
   const controls = ctx.favoritesControls;
   const i18n = ctx.i18n;
   ctx.effect(() => i18n.register('multiPlatformShell', shellMessages));
-  ctx.slots.register({ name: 'root', children: { 'favorites.content': { kind: 'single', scope: 'root' } } }, () => (
+  ctx.slots.register({
+    name: 'root',
+    children: {
+      'favorites.content': { kind: 'single', scope: 'root' },
+    },
+  }, () => (
     <I18nProvider i18n={i18n}><Shell controls={controls} i18n={i18n} /></I18nProvider>
   ));
 }
@@ -81,7 +86,9 @@ function Shell({ controls, i18n }: { controls: FavoritesControls; i18n: I18nRunt
           <Button
             key={language.id}
             size="sm"
-            theme={i18n.locale === language.id ? 'blue' : undefined}
+            theme={i18n.locale === language.id
+              ? 'blue'
+              : undefined}
             aria-pressed={i18n.locale === language.id}
             accessibilityState={{ selected: i18n.locale === language.id }}
             disabled={changingLanguage}
@@ -104,10 +111,14 @@ function Shell({ controls, i18n }: { controls: FavoritesControls; i18n: I18nRunt
             </Text>
           </YStack>
           <Button disabled={busy} onPress={() => { void toggle(); }}>
-            {t(busy ? 'switching' : enabled ? 'disable' : 'enable')}
+            {t(busy
+              ? 'switching'
+              : enabled ? 'disable' : 'enable')}
           </Button>
         </XStack>
-        {error ? <Text color="red10" role="alert">{t(error)}</Text> : null}
+        {error
+          ? <Text color="red10" role="alert">{t(error)}</Text>
+          : null}
       </YStack>
       <Slot name="favorites.content" />
       {!enabled && <Paragraph color="gray10">{t('paused')}</Paragraph>}

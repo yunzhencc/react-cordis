@@ -33,7 +33,9 @@ function FavoritesPage({ service }: { service: Favorites }) {
     }
     catch (reason) {
       console.error(reason);
-      setError(reason instanceof FavoritesError ? reason.code : 'operationFailed');
+      setError(reason instanceof FavoritesError
+        ? reason.code
+        : 'operationFailed');
     }
     finally {
       setBusy(false);
@@ -67,7 +69,9 @@ function FavoritesPage({ service }: { service: Favorites }) {
           }}
         />
         <Button theme="blue" disabled={busy || !title.trim() || !url.trim()} onPress={() => { void add(); }}>{t('add')}</Button>
-        {error ? <Text color="red10" role="alert">{t(error)}</Text> : null}
+        {error
+          ? <Text color="red10" role="alert">{t(error)}</Text>
+          : null}
       </YStack>
       {items.length === 0 && <Paragraph color="gray10">{t('empty')}</Paragraph>}
       {items.map(item => (

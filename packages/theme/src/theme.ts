@@ -147,7 +147,12 @@ function resolveConfig(config: ThemeConfig): Required<ThemeConfig> {
     throw new TypeError('theme attribute must be class or a lowercase data-* attribute');
   if (typeof enableColorScheme !== 'boolean')
     throw new TypeError('theme enableColorScheme must be a boolean');
-  return { storageKey, defaultTheme, attribute, enableColorScheme };
+  return {
+    storageKey,
+    defaultTheme,
+    attribute,
+    enableColorScheme,
+  };
 }
 
 // Keep this function self-contained: the bootstrap serializes the same DOM logic.
@@ -158,9 +163,13 @@ function applyTheme(config: Required<ThemeConfig>, value?: string | null): Theme
     }
     catch {}
   }
-  const preference = value === 'light' || value === 'dark' || value === 'system' ? value : config.defaultTheme;
+  const preference = value === 'light' || value === 'dark' || value === 'system'
+    ? value
+    : config.defaultTheme;
   const resolvedTheme = preference === 'system'
-    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    ? (window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light')
     : preference;
   const root = document.documentElement;
   if (config.attribute === 'class') {

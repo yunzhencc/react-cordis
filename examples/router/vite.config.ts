@@ -18,11 +18,13 @@ export default defineConfig({
           const theme = graph.entries.find(entry => entry.name === '@react-cordis/theme');
           if (!theme)
             return [];
-          return [{
-            tag: 'script',
-            children: getThemeScript(theme.config as ThemeConfig | undefined),
-            injectTo: 'head-prepend',
-          }];
+          return [
+            {
+              tag: 'script',
+              children: getThemeScript(theme.config as ThemeConfig | undefined),
+              injectTo: 'head-prepend',
+            },
+          ];
         },
       },
     },

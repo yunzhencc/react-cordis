@@ -16,9 +16,15 @@ async function bootSettings() {
   for (const module of [
     { apply: applyI18n },
     { apply: applyRenderer, inject: rendererInject },
-    { inject: ['slots', 'uiRenderer'], apply: applyRouter },
+    {
+      inject: ['slots', 'uiRenderer'],
+      apply: applyRouter,
+    },
     appLayout,
-    { inject: ['i18n', 'routes', 'slots'], apply },
+    {
+      inject: ['i18n', 'routes', 'slots'],
+      apply,
+    },
   ]) {
     const fiber = ctx.plugin(module);
     fibers.push(fiber);
@@ -39,7 +45,9 @@ describe('settings registry', () => {
     ctx.settings.register(entry('existing'));
     const failure = new Error('settings subscriber failed');
     const stop = ctx.settings.subscribe(() => {
-      throw ctx.settings.snapshot().some(item => item.id === 'appearance') ? failure : new Error('cleanup subscriber failed');
+      throw ctx.settings.snapshot().some(item => item.id === 'appearance')
+        ? failure
+        : new Error('cleanup subscriber failed');
     });
     const snapshots: string[][] = [];
     const stopHealthy = ctx.settings.subscribe(() => snapshots.push(ctx.settings.snapshot().map(item => item.id)));
@@ -58,7 +66,12 @@ describe('settings registry', () => {
 
   it('removes a pending setting when route creation fails and allows a retry', async () => {
     const { ctx, dispose } = await bootSettings();
-    const removeConflict = ctx.routes.register({ id: 'settings.appearance', parentId: 'settings', path: 'custom', Component: Null });
+    const removeConflict = ctx.routes.register({
+      id: 'settings.appearance',
+      parentId: 'settings',
+      path: 'custom',
+      Component: Null,
+    });
 
     expect(() => ctx.settings.register(entry('appearance'))).toThrow('duplicate route id');
     expect(ctx.settings.snapshot()).toEqual([]);
@@ -110,10 +123,34 @@ describe('settings registry', () => {
   });
 
   it.each([
-    [{ ...entry('appearance'), id: 'bad/path' }, /settings entry id/],
-    [{ ...entry('appearance'), label: ' ' }, /settings entry label/],
-    [{ ...entry('appearance'), group: { id: ' ', label: 'Personal', order: 100 } }, /settings entry group/],
-    [{ ...entry('appearance'), order: Infinity }, /settings entry order/],
+    [
+      {
+        ...entry('appearance'),
+        id: 'bad/path',
+      },
+      /settings entry id/,
+    ],
+    [
+      {
+        ...entry('appearance'),
+        label: ' ',
+      },
+      /settings entry label/,
+    ],
+    [
+      {
+        ...entry('appearance'),
+        group: { id: ' ', label: 'Personal', order: 100 },
+      },
+      /settings entry group/,
+    ],
+    [
+      {
+        ...entry('appearance'),
+        order: Infinity,
+      },
+      /settings entry order/,
+    ],
   ])('rejects an invalid entry', async (value, error) => {
     const { ctx, dispose } = await bootSettings();
     expect(() => ctx.settings.register(value)).toThrow(error);

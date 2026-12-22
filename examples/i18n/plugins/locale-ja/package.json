@@ -5,17 +5,19 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
-    "@examples/i18n-greeting": "workspace:*",
-    "@examples/i18n-page": "workspace:*",
-    "@react-cordis/i18n": "workspace:*"
-  },
   "cordis": {
     "inject": [
       "@react-cordis/i18n",
       "@examples/i18n-page",
       "@examples/i18n-greeting"
     ]
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
+  "dependencies": {
+    "@examples/i18n-greeting": "workspace:*",
+    "@examples/i18n-page": "workspace:*",
+    "@react-cordis/i18n": "workspace:*"
   }
 }

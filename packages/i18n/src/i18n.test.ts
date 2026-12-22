@@ -22,7 +22,9 @@ describe('i18n runtime', () => {
     const runtime = new I18nRuntime({ locale: 'zh' }, persist);
     const first = runtime.setLocale('en');
     const second = runtime.setLocale('zh');
-    expect(persist.mock.calls).toEqual([['en']]);
+    expect(persist.mock.calls).toEqual([
+      ['en'],
+    ]);
     release();
     await Promise.all([first, second]);
     expect(saved).toEqual(['en', 'zh']);
@@ -68,7 +70,9 @@ describe('i18n runtime', () => {
     runtime.dispose();
     release();
     await Promise.all([first, second]);
-    expect(persist.mock.calls).toEqual([['en']]);
+    expect(persist.mock.calls).toEqual([
+      ['en'],
+    ]);
     expect(runtime.locale).toBe('zh');
     expect(localStorage.getItem('react-cordis:locale')).toBeNull();
   });
@@ -94,7 +98,10 @@ describe('i18n runtime', () => {
     };
     runtime.instance.store.on('added', onAdded);
     runtime.instance.store.on('removed', onRemoved);
-    const dictionaries = { en: { title: 'Hello' }, zh: { title: '你好' } };
+    const dictionaries = {
+      en: { title: 'Hello' },
+      zh: { title: '你好' },
+    };
     expect(() => runtime.register('transaction', dictionaries)).toThrow(failure);
     for (const locale of ['en', 'zh'])
       expect(runtime.instance.hasResourceBundle(locale, 'transaction')).toBe(false);
@@ -108,11 +115,16 @@ describe('i18n runtime', () => {
 
   it('releases all registered dictionaries even when removal listeners throw', () => {
     const runtime = new I18nRuntime();
-    const dictionaries = { en: { title: 'Hello' }, zh: { title: '你好' } };
+    const dictionaries = {
+      en: { title: 'Hello' },
+      zh: { title: '你好' },
+    };
     const remove = runtime.register('cleanup', dictionaries);
     const first = new Error('en removal failed');
     const onRemoved = (locale: string) => {
-      throw locale === 'en' ? first : new Error('zh removal failed');
+      throw locale === 'en'
+        ? first
+        : new Error('zh removal failed');
     };
     runtime.instance.store.on('removed', onRemoved);
     expect(remove).toThrow(first);
@@ -129,7 +141,10 @@ describe('i18n runtime', () => {
 
   it('preserves dictionaries registered reentrantly while rolling back a conflict', () => {
     const runtime = new I18nRuntime();
-    const dictionaries = { en: { title: 'Hello' }, zh: { title: '你好' } };
+    const dictionaries = {
+      en: { title: 'Hello' },
+      zh: { title: '你好' },
+    };
     let removeNested!: () => void;
     const onAdded = (locale: string) => {
       if (locale === 'en')
@@ -192,7 +207,9 @@ describe('i18n runtime', () => {
   it('makes disposal and stale runtime operations harmless while preserving snapshots', async () => {
     const runtime = new I18nRuntime();
     const removeLanguage = runtime.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' });
-    const removeDictionary = runtime.register('greeting', { ja: { title: 'こんにちは' } });
+    const removeDictionary = runtime.register('greeting', {
+      ja: { title: 'こんにちは' },
+    });
     await runtime.setLocale('ja');
     const languages = runtime.languages;
     let changes = 0;
@@ -212,7 +229,9 @@ describe('i18n runtime', () => {
     });
     await runtime.setLocale('en');
     runtime.addLanguage({ id: 'fr', label: 'Français', fallback: 'en' })();
-    runtime.register('late', { en: { title: 'Late' } })();
+    runtime.register('late', {
+      en: { title: 'Late' },
+    })();
     removeLanguage();
     removeDictionary();
 
@@ -248,7 +267,9 @@ describe('i18n runtime', () => {
     const runtime = new I18nRuntime();
     expect.soft(runtime.instance.t('close', { ns: 'common', lng: 'en' })).toBe('close');
 
-    const dispose = runtime.register('common', { en: { shared: 'Application text' } });
+    const dispose = runtime.register('common', {
+      en: { shared: 'Application text' },
+    });
     expect(runtime.instance.t('shared', { ns: 'common', lng: 'en' })).toBe('Application text');
     expect.soft(runtime.instance.t('shared', { ns: 'feature', lng: 'en' })).toBe('shared');
     dispose();
@@ -256,7 +277,10 @@ describe('i18n runtime', () => {
 
   it('uses the browser language until the user selects another language', async () => {
     localStorage.clear();
-    Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      value: ['zh-CN'],
+    });
     const runtime = new I18nRuntime();
 
     expect(runtime.locale).toBe('zh');
@@ -266,7 +290,15 @@ describe('i18n runtime', () => {
     expect(new I18nRuntime().locale).toBe('en');
   });
 
-  it.each([null, [], 'invalid', { storageKey: '' }, { storageKey: '  ' }, { storageKey: null }, { storageKey: 42 }])('rejects invalid storage config %j', (config) => {
+  it.each([
+    null,
+    [],
+    'invalid',
+    { storageKey: '' },
+    { storageKey: '  ' },
+    { storageKey: null },
+    { storageKey: 42 },
+  ])('rejects invalid storage config %j', (config) => {
     expect(() => new I18nRuntime(config as I18nConfig)).toThrow(/config|storageKey/);
   });
 
@@ -280,7 +312,10 @@ describe('i18n runtime', () => {
 
   it('activates a saved language when its plugin registers the language pack', () => {
     localStorage.setItem('react-cordis:locale', 'ja');
-    Object.defineProperty(navigator, 'languages', { configurable: true, value: ['fr-FR'] });
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      value: ['fr-FR'],
+    });
     Object.defineProperty(navigator, 'language', { configurable: true, value: 'fr-FR' });
     const runtime = new I18nRuntime();
 
@@ -294,7 +329,9 @@ describe('i18n runtime', () => {
 
   it('releases language-pack dictionaries when the plugin unloads', () => {
     const runtime = new I18nRuntime();
-    const dispose = runtime.register('greeting', { ja: { welcome: 'こんにちは' } });
+    const dispose = runtime.register('greeting', {
+      ja: { welcome: 'こんにちは' },
+    });
 
     expect(runtime.instance.getResource('ja', 'greeting', 'welcome')).toBe('こんにちは');
     dispose();
@@ -303,7 +340,9 @@ describe('i18n runtime', () => {
 
   it('does not remove a new registration when an old disposer is repeated with reused dictionaries', () => {
     const runtime = new I18nRuntime();
-    const messages = { en: { title: 'Hello' } };
+    const messages = {
+      en: { title: 'Hello' },
+    };
     const disposeOld = runtime.register('greeting', messages);
     disposeOld();
     const disposeNew = runtime.register('greeting', messages);
@@ -321,8 +360,12 @@ describe('i18n runtime', () => {
   ])('uses canonical keys internally while preserving the registered %s ID', async (id, canonical) => {
     localStorage.setItem('react-cordis:locale', canonical);
     const runtime = new I18nRuntime();
-    runtime.register('greeting', { en: { title: 'Hello' } });
-    const disposeDictionary = runtime.register('greeting', { [id]: { title: 'Local translation' } });
+    runtime.register('greeting', {
+      en: { title: 'Hello' },
+    });
+    const disposeDictionary = runtime.register('greeting', {
+      [id]: { title: 'Local translation' },
+    });
     const disposeLanguage = runtime.addLanguage({ id, label: 'Local language', fallback: 'en' });
 
     expect.soft(runtime.locale).toBe(id);
@@ -332,7 +375,9 @@ describe('i18n runtime', () => {
     expect.soft(document.documentElement.lang).toBe(id);
     expect.soft(localStorage.getItem('react-cordis:locale')).toBe(id);
     expect(() => runtime.addLanguage({ id: canonical, label: 'Duplicate', fallback: 'en' })).toThrow(/already registered/);
-    expect(() => runtime.register('greeting', { [canonical]: { title: 'Duplicate' } })).toThrow(/already has locale/);
+    expect(() => runtime.register('greeting', {
+      [canonical]: { title: 'Duplicate' },
+    })).toThrow(/already has locale/);
 
     runtime.addLanguage({ id: 'fr-CA', label: 'Canadian French', fallback: canonical });
     await runtime.setLocale('fr-CA');
@@ -347,15 +392,21 @@ describe('i18n runtime', () => {
 
   it.each(['pt-br', 'pt-BR', 'PT-br'])('resolves and disposes %s resources regardless of language ID casing', async (locale) => {
     const runtime = new I18nRuntime();
-    const disposeEnglish = runtime.register('greeting', { EN: { welcome: 'Hello' } });
-    const dispose = runtime.register('greeting', { [locale]: { welcome: 'Olá' } });
+    const disposeEnglish = runtime.register('greeting', {
+      EN: { welcome: 'Hello' },
+    });
+    const dispose = runtime.register('greeting', {
+      [locale]: { welcome: 'Olá' },
+    });
     runtime.addLanguage({ id: 'pt-BR', label: 'Português', fallback: 'EN' });
     await runtime.setLocale('PT-BR');
 
     expect(runtime.locale).toBe('pt-BR');
     expect(localStorage.getItem('react-cordis:locale')).toBe('pt-BR');
     expect(runtime.instance.t('welcome', { ns: 'greeting' })).toBe('Olá');
-    expect(() => runtime.register('greeting', { 'PT-BR': { welcome: 'Duplicate' } })).toThrow(/already has locale/);
+    expect(() => runtime.register('greeting', {
+      'PT-BR': { welcome: 'Duplicate' },
+    })).toThrow(/already has locale/);
 
     runtime.addLanguage({ id: 'es-AR', label: 'Español', fallback: 'PT-br' });
     await runtime.setLocale('ES-ar');
@@ -363,7 +414,9 @@ describe('i18n runtime', () => {
     dispose();
     expect(runtime.instance.t('welcome', { ns: 'greeting' })).toBe('Hello');
 
-    const disposeReplacement = runtime.register('greeting', { 'PT-BR': { welcome: 'Olá novamente' } });
+    const disposeReplacement = runtime.register('greeting', {
+      'PT-BR': { welcome: 'Olá novamente' },
+    });
     dispose();
     expect(runtime.instance.t('welcome', { ns: 'greeting' })).toBe('Olá novamente');
     disposeReplacement();
@@ -377,7 +430,9 @@ describe('i18n runtime', () => {
       EN: { welcome: 'Duplicate' },
     })).toThrow(/already has locale/);
     expect(runtime.instance.t('welcome', { ns: 'duplicate-case', lng: 'en' })).toBe('welcome');
-    const dispose = runtime.register('duplicate-case', { en: { welcome: 'Hello' } });
+    const dispose = runtime.register('duplicate-case', {
+      en: { welcome: 'Hello' },
+    });
     expect(runtime.instance.t('welcome', { ns: 'duplicate-case', lng: 'en' })).toBe('Hello');
     dispose();
   });

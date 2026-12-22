@@ -141,7 +141,9 @@ export class SlotRegistry extends Service {
           stop();
           if (error && typeof error === 'object' && 'code' in error && error.code === 'INACTIVE_EFFECT')
             return;
-          const failure = error instanceof Error ? error : new Error(String(error));
+          const failure = error instanceof Error
+            ? error
+            : new Error(String(error));
           queueMicrotask(() => {
             throw failure;
           });
@@ -174,7 +176,10 @@ export class SlotRegistry extends Service {
   /** @internal */
   createOwner<const T extends SlotMap>(id: string, children: T & NoInfer<CheckedSlotMap<T>>): SlotOwnerHandle;
   createOwner(id: string, children: SlotMap): SlotOwnerHandle {
-    const ownedChildren: SlotMap = Object.fromEntries(Object.entries(children).map(([name, spec]) => [name, { ...spec }]));
+    const ownedChildren: SlotMap = Object.fromEntries(Object.entries(children).map(([name, spec]) => [
+      name,
+      { ...spec },
+    ]));
     const disposeDeclaration = this.core.declare(ownedChildren);
     let live = true;
     return this.owner(id, ownedChildren, () => {
@@ -187,7 +192,9 @@ export class SlotRegistry extends Service {
 
   /** @internal */
   createRootOwner(): SlotOwnerHandle {
-    return this.owner('root', { root: { kind: 'single', scope: 'root' } }, () => {});
+    return this.owner('root', {
+      root: { kind: 'single', scope: 'root' },
+    }, () => {});
   }
 
   private owner(id: string, children: SlotMap, dispose: () => void, isLive = () => true): SlotOwnerHandle {
@@ -231,7 +238,9 @@ export class SlotRegistry extends Service {
     const errors: unknown[] = [];
     for (const name of names) {
       this.versions.set(name, (this.versions.get(name) ?? 0) + 1);
-      for (const listener of [...this.listeners.get(name) ?? []]) {
+      for (const listener of [
+        ...this.listeners.get(name) ?? [],
+      ]) {
         try {
           listener();
         }
@@ -261,12 +270,16 @@ function SlotView({ name, registry }: { name: SlotName; registry: SlotRegistry }
       RenderErrorBoundary,
       {
         key: entry.sequence,
-        label: `slot "${name}"${entry.id === undefined ? '' : ` entry "${entry.id}"`}`,
+        label: `slot "${name}"${entry.id === undefined
+          ? ''
+          : ` entry "${entry.id}"`}`,
         fallback: registry.errorFallback(name),
       },
       createElement(
         SlotOwner,
-        { owner: registry.entryOwner(name, entry) },
+        {
+          owner: registry.entryOwner(name, entry),
+        },
         createElement(entry.component),
       ),
     )));

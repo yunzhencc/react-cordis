@@ -52,12 +52,17 @@ export function validateFavorites(value: unknown): readonly Favorite[] {
     if (!['https:', 'http:'].includes(url.protocol) || urls.has(url.href))
       throw new FavoritesError('invalidUrl');
     urls.add(url.href);
-    return Object.freeze({ title: item.title.trim(), url: url.href });
+    return Object.freeze({
+      title: item.title.trim(),
+      url: url.href,
+    });
   }));
 }
 
 export function parseFavorites(text: string | null): readonly Favorite[] {
-  return validateFavorites(text === null ? [] : JSON.parse(text));
+  return validateFavorites(text === null
+    ? []
+    : JSON.parse(text));
 }
 
 export const name = 'favorites';

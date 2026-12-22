@@ -16,7 +16,10 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 beforeEach(() => {
   localStorage.clear();
-  Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+  Object.defineProperty(navigator, 'languages', {
+    configurable: true,
+    value: ['zh-CN'],
+  });
   window.history.replaceState({}, '', '/settings/general');
 });
 
@@ -26,9 +29,15 @@ async function bootLanguageSettings() {
   for (const module of [
     { apply: applyI18n },
     { apply: applyRenderer, inject: rendererInject },
-    { apply: applyRouter, inject: ['slots', 'uiRenderer'] },
+    {
+      apply: applyRouter,
+      inject: ['slots', 'uiRenderer'],
+    },
     appLayout,
-    { apply: applySettingsLayout, inject: ['i18n', 'routes', 'slots'] },
+    {
+      apply: applySettingsLayout,
+      inject: ['i18n', 'routes', 'slots'],
+    },
     { apply: applyGeneral, inject: generalInject },
     { apply, inject },
   ]) {
@@ -57,7 +66,9 @@ describe('language settings extension', () => {
 
     expect(container.querySelector('h1')?.textContent).toBe('常规');
     expect(container.querySelector('[data-settings-menu] h2')?.textContent).toBe('个人');
-    expect([...container.querySelectorAll('[data-settings-menu] a')].map(link => link.textContent)).toEqual(['常规']);
+    expect([
+      ...container.querySelectorAll('[data-settings-menu] a'),
+    ].map(link => link.textContent)).toEqual(['常规']);
     expect(container.textContent).toContain('应用 UI 语言');
     const select = container.querySelector('select')!;
     expect(select.value).toBe('zh');

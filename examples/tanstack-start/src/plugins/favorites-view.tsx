@@ -24,7 +24,9 @@ function FavoritesView({ service }: { service: Favorites }) {
       await action();
     }
     catch (reason) {
-      setError(reason instanceof FavoritesError ? '请检查名称与网址，网址不能重复。' : '操作失败，请重试。');
+      setError(reason instanceof FavoritesError
+        ? '请检查名称与网址，网址不能重复。'
+        : '操作失败，请重试。');
     }
     finally {
       setBusy(false);

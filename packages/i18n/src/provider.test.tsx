@@ -10,7 +10,10 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 beforeEach(() => {
   localStorage.clear();
-  Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+  Object.defineProperty(navigator, 'languages', {
+    configurable: true,
+    value: ['zh-CN'],
+  });
 });
 
 describe('i18n provider', () => {
@@ -45,7 +48,9 @@ describe('i18n provider', () => {
       return <h1>{t('greeting')}</h1>;
     };
     i18n.addLanguage({ id: 'ja', label: '日本語', fallback: 'en' });
-    i18n.register('late-pack', { en: { greeting: 'Hello' } });
+    i18n.register('late-pack', {
+      en: { greeting: 'Hello' },
+    });
     await i18n.setLocale('ja');
     const container = document.createElement('div');
     const root = createRoot(container);
@@ -59,7 +64,9 @@ describe('i18n provider', () => {
     i18n.instance.on('languageChanged', locale => languageChanges.push(locale));
     let removeDictionary!: () => void;
     await act(async () => {
-      removeDictionary = i18n.register('late-pack', { ja: { greeting: 'こんにちは' } });
+      removeDictionary = i18n.register('late-pack', {
+        ja: { greeting: 'こんにちは' },
+      });
     });
     expect(container.textContent).toBe('こんにちは');
     expect.soft(languageChanges).toEqual([]);

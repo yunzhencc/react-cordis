@@ -10,8 +10,14 @@ export const Route = createRootRouteWithContext<{ plugins: PluginHost }>()({
       await context.plugins.start(readRequestSnapshot());
   },
   head: () => ({
-    meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }, { title: '收藏夹 · Cordis × TanStack Start' }],
-    links: [{ rel: 'stylesheet', href: styles }],
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: '收藏夹 · Cordis × TanStack Start' },
+    ],
+    links: [
+      { rel: 'stylesheet', href: styles },
+    ],
   }),
   shellComponent: Document,
   component: Layout,

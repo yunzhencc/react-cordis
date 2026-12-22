@@ -81,7 +81,9 @@ export class I18nRuntime {
     if (locale !== undefined && (typeof locale !== 'string' || !LOCALE_ID_PATTERN.test(locale)))
       throw new TypeError('i18n locale must be a BCP 47-style tag');
     this.storageKey = storageKey;
-    this.preference = locale ?? (storageKey ? readLocale(storageKey) : undefined);
+    this.preference = locale ?? (storageKey
+      ? readLocale(storageKey)
+      : undefined);
 
     for (const locale of BUILT_IN_LOCALES)
       this.catalog.set(localeKey(locale.id), locale);
@@ -142,7 +144,9 @@ export class I18nRuntime {
     };
     if (!this.persistLocale)
       return change();
-    const pending = this.localeChange ? this.localeChange.then(change, change) : change();
+    const pending = this.localeChange
+      ? this.localeChange.then(change, change)
+      : change();
     this.localeChange = pending;
     try {
       await pending;
@@ -289,11 +293,15 @@ export class I18nRuntime {
   }
 
   private publishLanguages(): void {
-    this.languageSnapshot = Object.freeze([...this.catalog.values()]);
+    this.languageSnapshot = Object.freeze([
+      ...this.catalog.values(),
+    ]);
   }
 
   private resolveActive(): Locale {
-    const preferred = this.preference ? this.catalog.get(localeKey(this.preference)) : undefined;
+    const preferred = this.preference
+      ? this.catalog.get(localeKey(this.preference))
+      : undefined;
     return preferred?.id ?? detectLocale(this.languages) ?? 'en';
   }
 
@@ -322,7 +330,9 @@ export class I18nRuntime {
     while (current && !seen.has(localeKey(current.id))) {
       seen.add(localeKey(current.id));
       chain.push(localeKey(current.id));
-      current = current.fallback ? this.catalog.get(localeKey(current.fallback)) : undefined;
+      current = current.fallback
+        ? this.catalog.get(localeKey(current.fallback))
+        : undefined;
     }
     if (!seen.has('en'))
       chain.push('en');
@@ -330,8 +340,11 @@ export class I18nRuntime {
   }
 
   private syncDocumentLanguage(): void {
-    if (typeof document !== 'undefined')
-      document.documentElement.lang = this.locale === 'zh' ? 'zh-CN' : this.locale;
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = this.locale === 'zh'
+        ? 'zh-CN'
+        : this.locale;
+    }
   }
 
   private emitChange(): void {
@@ -361,7 +374,10 @@ function normalizeLanguage(input: LanguageRegistration): LocaleDefinition {
 function detectLocale(locales: readonly LocaleDefinition[]): Locale | undefined {
   if (typeof window === 'undefined' || typeof navigator === 'undefined')
     return undefined;
-  for (const requested of [...(navigator.languages ?? []), navigator.language]) {
+  for (const requested of [
+    ...(navigator.languages ?? []),
+    navigator.language,
+  ]) {
     if (typeof requested !== 'string' || !requested)
       continue;
     const exact = locales.find(locale => localeKey(locale.id) === localeKey(requested));

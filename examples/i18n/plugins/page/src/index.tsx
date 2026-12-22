@@ -9,7 +9,9 @@ import { pageMessages } from './locales';
 
 export const inject = ['i18n', 'slots'];
 
-const childSlots = { 'i18n.content': { kind: 'list', scope: 'root' } } as const;
+const childSlots = {
+  'i18n.content': { kind: 'list', scope: 'root' },
+} as const;
 
 type PageSlots = typeof childSlots;
 

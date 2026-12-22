@@ -7,10 +7,43 @@ import { expect, it } from 'vitest';
 const favorites = ['multi-platform-favorites-repository', 'multi-platform-favorites', 'multi-platform-favorites-view'];
 
 it.each([
-  ['apps/web/cordis.yml', ['multi-platform-i18n', 'renderer/react', 'multi-platform-browser-storage', 'multi-platform-favorites-controls', 'multi-platform-product-shell', ...favorites]],
-  ['apps/mobile/cordis.yml', ['multi-platform-i18n', 'renderer/react', 'multi-platform-native-storage', 'multi-platform-favorites-controls', 'multi-platform-product-shell', ...favorites]],
-  ['apps/desktop/cordis.yml', ['multi-platform-i18n', 'renderer/react', 'multi-platform-desktop-storage', 'multi-platform-favorites-controls', 'multi-platform-product-shell', ...favorites]],
-  ['apps/desktop/cordis.main.yml', ['multi-platform-file-storage', 'multi-platform-file-storage/ipc']],
+  [
+    'apps/web/cordis.yml',
+    [
+      'multi-platform-i18n',
+      'renderer/react',
+      'multi-platform-browser-storage',
+      'multi-platform-favorites-controls',
+      'multi-platform-product-shell',
+      ...favorites,
+    ],
+  ],
+  [
+    'apps/mobile/cordis.yml',
+    [
+      'multi-platform-i18n',
+      'renderer/react',
+      'multi-platform-native-storage',
+      'multi-platform-favorites-controls',
+      'multi-platform-product-shell',
+      ...favorites,
+    ],
+  ],
+  [
+    'apps/desktop/cordis.yml',
+    [
+      'multi-platform-i18n',
+      'renderer/react',
+      'multi-platform-desktop-storage',
+      'multi-platform-favorites-controls',
+      'multi-platform-product-shell',
+      ...favorites,
+    ],
+  ],
+  [
+    'apps/desktop/cordis.main.yml',
+    ['multi-platform-file-storage', 'multi-platform-file-storage/ipc'],
+  ],
 ])('%s includes only the host plugins and generates literal imports', (path, names) => {
   const graph = loadWebBootGraph(resolve(import.meta.dirname, '..', path), undefined, path.endsWith('cordis.main.yml')
     ? {}

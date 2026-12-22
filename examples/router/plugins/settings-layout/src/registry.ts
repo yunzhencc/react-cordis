@@ -101,13 +101,17 @@ export class SettingsRegistry extends Service {
     if (this.entries.has(entry.id))
       throw new Error(`duplicate settings entry id: ${entry.id}`);
 
-    const group = [...this.entries.values()].find(item => item.group.id === entry.group.id)?.group;
+    const group = [
+      ...this.entries.values(),
+    ].find(item => item.group.id === entry.group.id)?.group;
     if (group && (group.label !== entry.group.label || group.labelKey !== entry.group.labelKey || group.order !== entry.group.order))
       throw new Error(`inconsistent settings group: ${entry.group.id}`);
   }
 
   private publish() {
-    this.currentSnapshot = Object.freeze([...this.entries.values()]
+    this.currentSnapshot = Object.freeze([
+      ...this.entries.values(),
+    ]
       .sort((left, right) => left.group.order - right.group.order || left.order - right.order || left.id.localeCompare(right.id))
       .map(copyEntry));
     const errors: unknown[] = [];
@@ -126,11 +130,16 @@ export class SettingsRegistry extends Service {
 
 function copyEntry(entry: SettingsEntry): SettingsEntry {
   const children = entry.children && Object.freeze(Object.fromEntries(
-    Object.entries(entry.children).map(([name, spec]) => [name, Object.freeze({ ...spec })]),
+    Object.entries(entry.children).map(([name, spec]) => [
+      name,
+      Object.freeze({ ...spec }),
+    ]),
   ));
   return Object.freeze({
     ...entry,
     group: Object.freeze({ ...entry.group }),
-    ...(children ? { children } : {}),
+    ...(children
+      ? { children }
+      : {}),
   });
 }

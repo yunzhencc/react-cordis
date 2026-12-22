@@ -5,8 +5,10 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-storage": "workspace:*"
   }

@@ -13,8 +13,15 @@ export default {
     },
     rules: {
       '*': {
-        condition: { all: ['browser', { path: /@deepseek-ai\/cordis-plugin-loader\/lib\/index\.js$/ }] },
-        loaders: [require.resolve('./scripts/loader-browser.cjs')],
+        condition: {
+          all: [
+            'browser',
+            { path: /@deepseek-ai\/cordis-plugin-loader\/lib\/index\.js$/ },
+          ],
+        },
+        loaders: [
+          require.resolve('./scripts/loader-browser.cjs'),
+        ],
       },
     },
   },

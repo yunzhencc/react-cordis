@@ -18,7 +18,13 @@ async function bootDashboard() {
   const ctx = new Context();
   const fibers: ReturnType<CordisContext['plugin']>[] = [];
 
-  for (const module of [i18n, renderer, router, appLayout, dashboard]) {
+  for (const module of [
+    i18n,
+    renderer,
+    router,
+    appLayout,
+    dashboard,
+  ]) {
     const fiber = ctx.plugin(module);
     fibers.push(fiber);
     await fiber.await();
@@ -36,7 +42,10 @@ async function bootDashboard() {
 describe('dashboard module', () => {
   beforeEach(() => {
     localStorage.clear();
-    Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+    Object.defineProperty(navigator, 'languages', {
+      configurable: true,
+      value: ['zh-CN'],
+    });
     vi.stubGlobal('matchMedia', () => ({
       matches: false,
       addEventListener() {},
@@ -60,11 +69,15 @@ describe('dashboard module', () => {
     await act(async () => {
       unmount = ctx.uiRenderer.mount(container);
     });
-    expect([...container.querySelectorAll('nav a')].map(link => link.textContent)).toEqual(['Before', '仪表盘', 'After']);
+    expect([
+      ...container.querySelectorAll('nav a'),
+    ].map(link => link.textContent)).toEqual(['Before', '仪表盘', 'After']);
     expect(container.querySelector('nav a[aria-current="page"]')?.getAttribute('href')).toBe('/');
 
     await act(async () => ctx.i18n.setLocale('en'));
-    expect([...container.querySelectorAll('nav a')].map(link => link.textContent)).toEqual(['Before', 'Dashboard', 'After']);
+    expect([
+      ...container.querySelectorAll('nav a'),
+    ].map(link => link.textContent)).toEqual(['Before', 'Dashboard', 'After']);
 
     await act(async () => unmount());
     await dispose();
@@ -95,7 +108,12 @@ describe('dashboard module', () => {
 
   it('removes its workbench after leaving the dashboard route', async () => {
     const { ctx, container, dispose } = await bootDashboard();
-    ctx.routes.register({ id: 'settings', parentId: 'app-layout', path: 'settings', Component: () => <h1>Settings</h1> });
+    ctx.routes.register({
+      id: 'settings',
+      parentId: 'app-layout',
+      path: 'settings',
+      Component: () => <h1>Settings</h1>,
+    });
     let unmount!: () => void;
 
     await act(async () => {

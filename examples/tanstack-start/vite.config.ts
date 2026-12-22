@@ -5,5 +5,10 @@ import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [cordisWebBoot({ target: 'auto' }), tanstackStart(), react(), nitro()],
+  plugins: [
+    cordisWebBoot({ target: 'auto' }),
+    tanstackStart(),
+    react(),
+    nitro(),
+  ],
 });

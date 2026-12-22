@@ -63,8 +63,12 @@ function RouteSlotOwner({ route, slots }: { route: ReturnType<RouteRegistry['sna
 
 function toRouteObjects(slots: SlotRenderer, routes: ReturnType<RouteRegistry['snapshot']>): RouteObject[] {
   const children = new Map<string | undefined, typeof routes>();
-  for (const route of routes)
-    children.set(route.parentId, [...children.get(route.parentId) ?? [], route]);
+  for (const route of routes) {
+    children.set(route.parentId, [
+      ...children.get(route.parentId) ?? [],
+      route,
+    ]);
+  }
 
   const build = (route: typeof routes[number]): RouteObject => {
     const element = <RouteSlotOwner key={route.id} route={route} slots={slots} />;

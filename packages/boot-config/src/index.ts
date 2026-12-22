@@ -70,14 +70,30 @@ function readList(path: string, onFile?: (path: string) => void): unknown[] {
   if (document.errors.length || document.warnings.length)
     throw new TypeError(`web boot config YAML error: ${(document.errors[0] ?? document.warnings[0])!.message}`);
   const value: unknown = document.toJS();
-  assertWebBootEntry({ id: 'input', name: 'input', dependencies: [], config: value as never });
+  assertWebBootEntry({
+    id: 'input',
+    name: 'input',
+    dependencies: [],
+    config: value as never,
+  });
   if (!Array.isArray(value))
     throw new TypeError('web boot config must be a top-level array');
   return value;
 }
 
 function assertFields(row: Record<string, unknown>, patch = false) {
-  const allowed = ['id', 'name', 'config', 'disabled', 'group', 'inject', 'isolate', ...(patch ? ['insert'] : [])];
+  const allowed = [
+    'id',
+    'name',
+    'config',
+    'disabled',
+    'group',
+    'inject',
+    'isolate',
+    ...(patch
+      ? ['insert']
+      : []),
+  ];
   for (const key of Object.keys(row)) {
     if (!allowed.includes(key))
       throw new TypeError(`web boot config unsupported entry field: ${key}`);
@@ -96,17 +112,29 @@ function validateRow(value: unknown): asserts value is WebBootEntry {
 function loadEntry(value: unknown, configPath: string, onFile?: (path: string) => void, parentDisabled = false): WebBootEntry {
   validateRow(value);
   const disabled = parentDisabled || !!value.disabled;
-  if (value.group)
-    return { ...value, dependencies: [], config: (value.config as WebBootEntry[]).map(row => loadEntry(row, configPath, onFile, disabled)) };
+  if (value.group) {
+    return {
+      ...value,
+      dependencies: [],
+      config: (value.config as WebBootEntry[]).map(row => loadEntry(row, configPath, onFile, disabled)),
+    };
+  }
   if (disabled)
     return { ...value, dependencies: [] };
   const segments = value.name.split('/');
-  const rootLength = value.name.startsWith('@') ? 2 : 1;
+  const rootLength = value.name.startsWith('@')
+    ? 2
+    : 1;
   const packageName = segments.slice(0, rootLength).join('/');
-  const subpath = segments.length === rootLength ? '.' : `./${segments.slice(rootLength).join('/')}`;
+  const subpath = segments.length === rootLength
+    ? '.'
+    : `./${segments.slice(rootLength).join('/')}`;
   const manifest = loadPackageManifest(packageName, configPath, onFile);
-  if (!hasRuntimeExport(manifest.exports, subpath))
-    throw new TypeError(`web boot config ${subpath === '.' ? 'root' : subpath} export missing: ${value.name}`);
+  if (!hasRuntimeExport(manifest.exports, subpath)) {
+    throw new TypeError(`web boot config ${subpath === '.'
+      ? 'root'
+      : subpath} export missing: ${value.name}`);
+  }
   if (manifest.cordis !== undefined && !isRecord(manifest.cordis))
     throw new TypeError(`web boot config cordis metadata must be an object: ${value.name}`);
   const dependencies = manifest.cordis?.inject;
@@ -126,7 +154,9 @@ function loadPackageManifest(name: string, configPath: string, onPackageManifest
 function hasRuntimeExport(exports: unknown, subpath: string) {
   const entry = subpath === '.' && (!isRecord(exports) || !Object.keys(exports).some(key => key.startsWith('.')))
     ? exports
-    : isRecord(exports) ? exports[subpath] : undefined;
+    : isRecord(exports)
+      ? exports[subpath]
+      : undefined;
   return typeof entry === 'string' || (isRecord(entry) && typeof entry.default === 'string');
 }
 

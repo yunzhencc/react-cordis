@@ -10,12 +10,16 @@ export function getRouter() {
     routeTree,
     context: { plugins },
     scrollRestoration: true,
-    dehydrate: () => ({ plugins: plugins.get().snapshot() }),
+    dehydrate: () => ({
+      plugins: plugins.get().snapshot(),
+    }),
     hydrate: async (data: { plugins: PluginSnapshot }) => { await plugins.start(data.plugins); },
   });
   // Start owns the response stream and calls this for completion/error/abort.
   router.serverSsrLifecycle = {
-    onServerSsrAttach: [ssr => ssr.onCleanup(() => { void plugins.dispose().catch(console.error); })],
+    onServerSsrAttach: [
+      ssr => ssr.onCleanup(() => { void plugins.dispose().catch(console.error); }),
+    ],
   };
   if (import.meta.hot && !import.meta.env.SSR)
     import.meta.hot.dispose(() => { void plugins.dispose().catch(console.error); });

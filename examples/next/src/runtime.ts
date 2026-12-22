@@ -13,7 +13,10 @@ export interface PluginSnapshot {
 export function validateSnapshot(snapshot: PluginSnapshot): PluginSnapshot {
   if (typeof snapshot?.enabled !== 'boolean')
     throw new TypeError('插件快照缺少 enabled');
-  return { items: validateFavorites(snapshot.items), enabled: snapshot.enabled };
+  return {
+    items: validateFavorites(snapshot.items),
+    enabled: snapshot.enabled,
+  };
 }
 
 export async function startPlugins(snapshot: PluginSnapshot, configuration: { graph: WebBootGraph; registry: PluginRegistry }) {
@@ -38,11 +41,20 @@ export async function startPlugins(snapshot: PluginSnapshot, configuration: { gr
     });
     const graph = {
       ...configuration.graph,
-      entries: configuration.graph.entries.map(entry => entry.id === 'favorites' ? { ...entry, disabled: !snapshot.enabled } : entry),
+      entries: configuration.graph.entries.map(entry => entry.id === 'favorites'
+        ? { ...entry, disabled: !snapshot.enabled }
+        : entry),
     };
     await activateWebBootGraph(ctx, graph, configuration.registry);
     await ctx.favoritesControls.ready();
-    return { ctx, dispose, snapshot: (): PluginSnapshot => ({ items, enabled: ctx.favoritesControls.getSnapshot() }) };
+    return {
+      ctx,
+      dispose,
+      snapshot: (): PluginSnapshot => ({
+        items,
+        enabled: ctx.favoritesControls.getSnapshot(),
+      }),
+    };
   }
   catch (error) {
     await dispose();

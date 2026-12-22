@@ -14,7 +14,9 @@ export async function apply(ctx: Context) {
   const i18n = new I18nRuntime({
     storageKey: false,
     // A corrupt preference must not prevent the product from opening.
-    locale: saved === 'zh' || saved === 'en' ? saved : undefined,
+    locale: saved === 'zh' || saved === 'en'
+      ? saved
+      : undefined,
   }, locale => document.write(locale));
   ctx.effect(() => () => i18n.dispose());
   ctx.provide('i18n', i18n);

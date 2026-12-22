@@ -19,7 +19,9 @@ slots.register({ name: 'contract.list', id: 'row' }, Null);
 core.spec('unknown');
 // @ts-expect-error Root is single and cannot be ordered.
 slots.register({ name: 'root', order: 1 }, Null);
-// @ts-expect-error Runtime declarations alone do not extend the type contract.
-core.declare({ sidebar: { kind: 'single', scope: 'root' } });
+core.declare({
+  // @ts-expect-error Runtime declarations alone do not extend the type contract.
+  sidebar: { kind: 'single', scope: 'root' },
+});
 
 void [root, businessName];

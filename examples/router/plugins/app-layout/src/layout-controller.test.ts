@@ -40,7 +40,9 @@ it('continues notifying layout subscribers after a failure and respects unsubscr
   const stopHealthy = controller.subscribe(() => observed.push(controller.snapshot()));
   try {
     expect(() => controller.closeSidebar()).not.toThrow();
-    expect(observed).toEqual([{ sidebarOpen: false, workbenchOpen: false }]);
+    expect(observed).toEqual([
+      { sidebarOpen: false, workbenchOpen: false },
+    ]);
     expect(report).toHaveBeenCalledWith('app-layout subscriber failed:', failure);
     const snapshot = controller.snapshot();
     controller.closeSidebar();

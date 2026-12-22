@@ -2,7 +2,11 @@ const { sep } = require('node:path');
 const process = require('node:process');
 const { removeEagerLoaderEvaluator } = require('./loader-browser-source.cjs');
 
-const expoConfigPath = require.resolve('expo/metro-config', { paths: [process.cwd()] });
+const expoConfigPath = require.resolve('expo/metro-config', {
+  paths: [
+    process.cwd(),
+  ],
+});
 const { getDefaultConfig } = require(expoConfigPath);
 const defaultTransformer = require(getDefaultConfig(process.cwd()).transformer.babelTransformerPath);
 const loaderSegment = `${sep}@deepseek-ai${sep}cordis-plugin-loader${sep}`;

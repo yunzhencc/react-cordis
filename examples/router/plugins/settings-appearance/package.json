@@ -5,8 +5,10 @@
   "exports": {
     ".": "./src/index.tsx"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/router-settings-layout": "workspace:*",
     "@react-cordis/i18n": "workspace:*",
     "@react-cordis/theme": "workspace:*",

@@ -19,15 +19,33 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 it('switches isolated namespaces, falls back to English, and restores the selected language', async () => {
   localStorage.clear();
   localStorage.setItem('react-cordis:locale', 'en');
-  vi.stubGlobal('navigator', { languages: ['zh-CN'], language: 'zh-CN' });
+  vi.stubGlobal('navigator', {
+    languages: ['zh-CN'],
+    language: 'zh-CN',
+  });
   const container = document.createElement('div');
   const graph = loadWebBootGraph(resolve(import.meta.dirname, '../cordis.yml'));
   const registry: PluginRegistry = new Map([
-    ['@react-cordis/i18n', async () => i18n],
-    ['@react-cordis/renderer', async () => renderer],
-    ['@examples/i18n-page', async () => page],
-    ['@examples/i18n-greeting', async () => greeting],
-    ['@examples/i18n-locale-ja', async () => japanese],
+    [
+      '@react-cordis/i18n',
+      async () => i18n,
+    ],
+    [
+      '@react-cordis/renderer',
+      async () => renderer,
+    ],
+    [
+      '@examples/i18n-page',
+      async () => page,
+    ],
+    [
+      '@examples/i18n-greeting',
+      async () => greeting,
+    ],
+    [
+      '@examples/i18n-locale-ja',
+      async () => japanese,
+    ],
   ]);
   let dispose: (() => Promise<void>) | undefined;
 
@@ -37,7 +55,9 @@ it('switches isolated namespaces, falls back to English, and restores the select
     });
     expect(container.querySelector('h1')?.textContent).toBe('国际化示例');
     expect(container.querySelector('h2')?.textContent).toBe('欢迎');
-    expect([...container.querySelectorAll('option')].map(option => option.value)).toEqual(['zh', 'en', 'ja']);
+    expect([
+      ...container.querySelectorAll('option'),
+    ].map(option => option.value)).toEqual(['zh', 'en', 'ja']);
 
     const select = container.querySelector('select')!;
     await act(async () => {

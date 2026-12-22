@@ -16,7 +16,10 @@ it('restores locale through host storage, survives failed writes, and closes pen
   });
   const open = async () => {
     const ctx = new Context();
-    provideStorage(ctx, { read: async () => saved, write });
+    provideStorage(ctx, {
+      read: async () => saved,
+      write,
+    });
     const fiber = ctx.plugin(productI18n);
     await fiber.await();
     return { ctx, fiber };

@@ -14,7 +14,9 @@ import * as i18n from '@react-cordis/i18n';
 import * as renderer from '@react-cordis/renderer/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const view = vi.hoisted(() => ({ apply: vi.fn<(ctx: Context) => void>() }));
+const view = vi.hoisted(() => ({
+  apply: vi.fn<(ctx: Context) => void>(),
+}));
 vi.mock('@examples/multi-platform-favorites-view', () => ({
   default: undefined,
   __esModule: false,
@@ -35,18 +37,47 @@ function configuration(storage: PluginModule, enabled = true) {
   const shell = {
     inject: ['slots', 'favoritesControls'],
     apply(ctx: Context) {
-      ctx.slots.register({ name: 'root', children: { 'favorites.content': { kind: 'single', scope: 'root' } } }, () => null);
+      ctx.slots.register({
+        name: 'root',
+        children: {
+          'favorites.content': { kind: 'single', scope: 'root' },
+        },
+      }, () => null);
     },
   };
   const registry: PluginRegistry = new Map<string, () => Promise<PluginModule>>([
-    ['@react-cordis/renderer/react', async () => renderer],
-    ['@examples/multi-platform-i18n', async () => i18n],
-    ['@examples/multi-platform-browser-storage', async () => storage],
-    ['@examples/multi-platform-favorites-controls', async () => favoritesControls],
-    ['@examples/multi-platform-favorites-repository', async () => favoritesRepository],
-    ['@examples/multi-platform-favorites', async () => favorites],
-    ['@examples/multi-platform-favorites-view', async () => favoritesView],
-    ['@examples/multi-platform-product-shell', async () => shell],
+    [
+      '@react-cordis/renderer/react',
+      async () => renderer,
+    ],
+    [
+      '@examples/multi-platform-i18n',
+      async () => i18n,
+    ],
+    [
+      '@examples/multi-platform-browser-storage',
+      async () => storage,
+    ],
+    [
+      '@examples/multi-platform-favorites-controls',
+      async () => favoritesControls,
+    ],
+    [
+      '@examples/multi-platform-favorites-repository',
+      async () => favoritesRepository,
+    ],
+    [
+      '@examples/multi-platform-favorites',
+      async () => favorites,
+    ],
+    [
+      '@examples/multi-platform-favorites-view',
+      async () => favoritesView,
+    ],
+    [
+      '@examples/multi-platform-product-shell',
+      async () => shell,
+    ],
   ]);
   flattenWebBootEntries(graph.entries).find(entry => entry.id === 'favorites')!.disabled = !enabled;
   return { graph, registry };
@@ -67,7 +98,9 @@ it('drains accepted writes on unload, rejects stale commands, and reloads durabl
     close: async () => {},
   };
   const ctx = new Context();
-  ctx.provide('favoritesRepository', { open: () => repository });
+  ctx.provide('favoritesRepository', {
+    open: () => repository,
+  });
   const fiber = ctx.plugin(favorites);
   await fiber.await();
   const service = ctx.favorites;
@@ -86,17 +119,32 @@ it('drains accepted writes on unload, rejects stale commands, and reloads durabl
   expect(ctx.favorites.getSnapshot()).toEqual(saved);
   expect(saved).toHaveLength(1);
   const other = new Context();
-  other.provide('favoritesRepository', { open: () => ({ load: async () => [], save: async () => {}, close: async () => {} }) });
+  other.provide('favoritesRepository', {
+    open: () => ({
+      load: async () => [],
+      save: async () => {},
+      close: async () => {},
+    }),
+  });
   await other.plugin(favorites).await();
   expect(other.favorites.getSnapshot()).toEqual([]);
-  await Promise.all([ctx.fiber.dispose(), other.fiber.dispose()]);
+  await Promise.all([
+    ctx.fiber.dispose(),
+    other.fiber.dispose(),
+  ]);
 });
 
 it('keeps the last durable state after a write error and validates persisted input', async () => {
   const ctx = new Context();
-  ctx.provide('favoritesRepository', { open: () => ({ load: async () => [], close: async () => {}, save: async () => {
-    throw new Error('disk full');
-  } }) });
+  ctx.provide('favoritesRepository', {
+    open: () => ({
+      load: async () => [],
+      close: async () => {},
+      save: async () => {
+        throw new Error('disk full');
+      },
+    }),
+  });
   await ctx.plugin(favorites).await();
   await expect(ctx.favorites.add({ title: 'Example', url: 'https://example.com' })).rejects.toThrow('disk full');
   expect(ctx.favorites.getSnapshot()).toEqual([]);
@@ -107,11 +155,13 @@ it('keeps the last durable state after a write error and validates persisted inp
 it('keeps a saved command successful and notifies remaining subscribers when one throws', async () => {
   const ctx = new Context();
   let saved: readonly Favorite[] = [];
-  ctx.provide('favoritesRepository', { open: () => ({
-    load: async () => saved,
-    save: async (items) => { saved = items; },
-    close: async () => {},
-  }) });
+  ctx.provide('favoritesRepository', {
+    open: () => ({
+      load: async () => saved,
+      save: async (items) => { saved = items; },
+      close: async () => {},
+    }),
+  });
   await ctx.plugin(favorites).await();
   const failure = new Error('broken subscriber');
   const report = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -125,7 +175,9 @@ it('keeps a saved command successful and notifies remaining subscribers when one
     await expect(ctx.favorites.add(item)).resolves.toBeUndefined();
     expect(saved).toEqual([item]);
     expect(ctx.favorites.getSnapshot()).toEqual([item]);
-    expect(observed).toEqual([[item]]);
+    expect(observed).toEqual([
+      [item],
+    ]);
     expect(report).toHaveBeenCalledWith('favorites subscriber failed:', failure);
   }
   finally {
@@ -157,7 +209,9 @@ it('owns the feature view, serializes toggles, and lets Cordis recover service d
   const product = await bootProduct(configuration(storage));
   try {
     expect(views).toBe(1);
-    expect(product.ctx.favorites.getSnapshot()).toEqual([{ title: 'Existing', url: 'https://example.com/old' }]);
+    expect(product.ctx.favorites.getSnapshot()).toEqual([
+      { title: 'Existing', url: 'https://example.com/old' },
+    ]);
     expect(() => product.ctx.storage.open('favorites')).toThrow();
     await product.ctx.favorites.add({ title: 'Example', url: 'https://example.com/' });
     await product.favoritesControls.setEnabled(false);
@@ -166,7 +220,11 @@ it('owns the feature view, serializes toggles, and lets Cordis recover service d
     const document = product.ctx.storage.open('favorites');
     expect(await document.read()).toBe(saved);
     await document.close();
-    await Promise.all([product.favoritesControls.setEnabled(true), product.favoritesControls.setEnabled(false), product.favoritesControls.setEnabled(true)]);
+    await Promise.all([
+      product.favoritesControls.setEnabled(true),
+      product.favoritesControls.setEnabled(false),
+      product.favoritesControls.setEnabled(true),
+    ]);
     expect(views).toBe(1);
     expect(product.ctx.favorites.getSnapshot()).toEqual(JSON.parse(saved!));
     await storageScope.fiber.dispose();
@@ -231,7 +289,12 @@ it.each(['disable', 'loader', 'close'] as const)('%s drains queued business comm
 it('starts disabled from boot config and loads the feature only when enabled', async () => {
   const read = vi.fn(async () => null);
   const product = await bootProduct(configuration({
-    apply(ctx) { provideStorage(ctx, { read, write: async () => {} }); },
+    apply(ctx) {
+      provideStorage(ctx, {
+        read,
+        write: async () => {},
+      });
+    },
   }, false));
   try {
     expect(product.favoritesControls.getSnapshot()).toBe(false);
@@ -250,7 +313,12 @@ it('starts disabled from boot config and loads the feature only when enabled', a
 
 it('reads toggle state from Loader and preserves a separately disabled child across group toggles', async () => {
   const product = await bootProduct(configuration({
-    apply(ctx) { provideStorage(ctx, { read: async () => null, write: async () => {} }); },
+    apply(ctx) {
+      provideStorage(ctx, {
+        read: async () => null,
+        write: async () => {},
+      });
+    },
   }));
   try {
     const changed = vi.fn();
@@ -279,7 +347,12 @@ it('reads toggle state from Loader and preserves a separately disabled child acr
 it('rolls back a failed group enable and can retry after the stored data is repaired', async () => {
   let saved = 'invalid JSON';
   const product = await bootProduct(configuration({
-    apply(ctx) { provideStorage(ctx, { read: async () => saved, write: async () => {} }); },
+    apply(ctx) {
+      provideStorage(ctx, {
+        read: async () => saved,
+        write: async () => {},
+      });
+    },
   }, false));
   try {
     await expect(product.favoritesControls.setEnabled(true)).rejects.toThrow();
@@ -301,10 +374,17 @@ it('rolls back a failed group enable and can retry after the stored data is repa
 
 it('rejects enabling a group with missing service dependencies and restores its disabled state', async () => {
   const config = configuration({
-    apply(ctx) { provideStorage(ctx, { read: async () => null, write: async () => {} }); },
+    apply(ctx) {
+      provideStorage(ctx, {
+        read: async () => null,
+        write: async () => {},
+      });
+    },
   }, false);
   const registry = new Map(config.registry);
-  registry.set('@examples/multi-platform-favorites-repository', async () => ({ apply() {} }));
+  registry.set('@examples/multi-platform-favorites-repository', async () => ({
+    apply() {},
+  }));
   const product = await bootProduct({ ...config, registry });
   try {
     await expect(product.favoritesControls.setEnabled(true)).rejects.toThrow('未就绪');
@@ -321,7 +401,11 @@ it('waits for asynchronous providers and rolls back a failed initial feature', a
   await expect(bootProduct(configuration({
     async apply(ctx) {
       await new Promise(resolve => setTimeout(resolve, 10));
-      provideStorage(ctx, { read: async () => 'invalid JSON', write: async () => {}, close });
+      provideStorage(ctx, {
+        read: async () => 'invalid JSON',
+        write: async () => {},
+        close,
+      });
     },
   }))).rejects.toThrow();
   expect(close).toHaveBeenCalledOnce();

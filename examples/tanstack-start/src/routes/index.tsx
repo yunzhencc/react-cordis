@@ -37,7 +37,11 @@ function Home() {
           <a href="/">阅读</a>
           <a href="/?list=tools">工具</a>
         </div>
-        <button type="button" className="quiet" disabled={busy} aria-pressed={enabled} onClick={() => { void toggle(); }}>{busy ? '切换中…' : enabled ? '停用收藏插件' : '启用收藏插件'}</button>
+        <button type="button" className="quiet" disabled={busy} aria-pressed={enabled} onClick={() => { void toggle(); }}>
+          {busy
+            ? '切换中…'
+            : enabled ? '停用收藏插件' : '启用收藏插件'}
+        </button>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="panel">

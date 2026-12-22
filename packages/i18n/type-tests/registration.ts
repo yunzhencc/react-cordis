@@ -17,44 +17,91 @@ declare module 'i18next' {
 }
 
 declare const runtime: I18nRuntime;
-runtime.register('greeting', { en: { title: 'Welcome', message: { welcome: 'Hello' } } });
-runtime.register('greeting', { ja: { message: { welcome: 'こんにちは' } } });
+runtime.register('greeting', {
+  en: {
+    title: 'Welcome',
+    message: { welcome: 'Hello' },
+  },
+});
+runtime.register('greeting', {
+  ja: {
+    message: { welcome: 'こんにちは' },
+  },
+});
 runtime.register('greeting', { ja: {} });
-runtime.register('greeting', { ja: { steps: ['最初', '次'] as const } });
-runtime.register('page', { zh: { description: '说明' } });
+runtime.register('greeting', {
+  ja: {
+    steps: ['最初', '次'] as const,
+  },
+});
+runtime.register('page', {
+  zh: { description: '说明' },
+});
 
 // @ts-expect-error Unknown namespace.
-runtime.register('greting', { en: { title: 'Welcome' } });
-// @ts-expect-error Unknown dictionary key.
-runtime.register('greeting', { ja: { titel: 'ようこそ' } });
-// @ts-expect-error Nested dictionary keys are checked.
-runtime.register('greeting', { ja: { message: { welcom: 'こんにちは' } } });
-// @ts-expect-error Dictionary keys cannot come from another namespace.
-runtime.register('greeting', { en: { description: 'Wrong namespace' } });
-// @ts-expect-error Text values must remain strings.
-runtime.register('greeting', { ja: { title: 42 } });
-// @ts-expect-error Nested objects cannot be replaced with text.
-runtime.register('greeting', { ja: { message: 'Hello' } });
-// @ts-expect-error Empty arrays cannot replace a nested dictionary.
-runtime.register('greeting', { ja: { message: [] } });
-// @ts-expect-error Functions cannot replace a nested dictionary.
-runtime.register('greeting', { ja: { message: () => 'Hello' } });
-const invalidSubtree = { ja: { message: [] as const } };
+runtime.register('greting', {
+  en: { title: 'Welcome' },
+});
+runtime.register('greeting', {
+  // @ts-expect-error Unknown dictionary key.
+  ja: { titel: 'ようこそ' },
+});
+runtime.register('greeting', {
+  ja: {
+    // @ts-expect-error Nested dictionary keys are checked.
+    message: { welcom: 'こんにちは' },
+  },
+});
+runtime.register('greeting', {
+  // @ts-expect-error Dictionary keys cannot come from another namespace.
+  en: { description: 'Wrong namespace' },
+});
+runtime.register('greeting', {
+  // @ts-expect-error Text values must remain strings.
+  ja: { title: 42 },
+});
+runtime.register('greeting', {
+  // @ts-expect-error Nested objects cannot be replaced with text.
+  ja: { message: 'Hello' },
+});
+runtime.register('greeting', {
+  // @ts-expect-error Empty arrays cannot replace a nested dictionary.
+  ja: { message: [] },
+});
+runtime.register('greeting', {
+  ja: {
+    // @ts-expect-error Functions cannot replace a nested dictionary.
+    message: () => 'Hello',
+  },
+});
+const invalidSubtree = {
+  ja: { message: [] as const },
+};
 // @ts-expect-error Named readonly arrays cannot replace a nested dictionary either.
 runtime.register('greeting', invalidSubtree);
 
-const extraKey = { ja: { title: 'ようこそ', typo: 'Wrong key' } };
+const extraKey = {
+  ja: { title: 'ようこそ', typo: 'Wrong key' },
+};
 // @ts-expect-error Named dictionaries must not bypass key checks.
 runtime.register('greeting', extraKey);
-const extraNestedKey = { ja: { message: { welcome: 'こんにちは', typo: 'Wrong key' } } };
+const extraNestedKey = {
+  ja: {
+    message: { welcome: 'こんにちは', typo: 'Wrong key' },
+  },
+};
 // @ts-expect-error Named nested dictionaries must not bypass key checks.
 runtime.register('greeting', extraNestedKey);
 declare const unknownNamespace: string;
 // @ts-expect-error There is no implicit string overload in a typed project.
-runtime.register(unknownNamespace, { en: { title: 'Welcome' } });
+runtime.register(unknownNamespace, {
+  en: { title: 'Welcome' },
+});
 declare const unionNamespace: 'greeting' | 'page';
-// @ts-expect-error A union namespace must be narrowed before registering namespace-specific keys.
-runtime.register(unionNamespace, { en: { title: 'Welcome' } });
+runtime.register(unionNamespace, {
+  // @ts-expect-error A union namespace must be narrowed before registering namespace-specific keys.
+  en: { title: 'Welcome' },
+});
 
 export function useCheckedTranslation() {
   const { t } = useTranslation('greeting');
@@ -75,7 +122,12 @@ export function useCheckedTranslation() {
   translateLabel('description');
   const settings: Pick<SettingsEntry, 'labelKey'> = { labelKey: 'page:description' };
   translateLabel(settings.labelKey!);
-  const group: SettingsEntry['group'] = { id: 'test', label: 'Hello', labelKey: 'greeting:message.welcome', order: 0 };
+  const group: SettingsEntry['group'] = {
+    id: 'test',
+    label: 'Hello',
+    labelKey: 'greeting:message.welcome',
+    order: 0,
+  };
   translateLabel(group.labelKey!);
   // @ts-expect-error Qualified keys must belong to their namespace.
   settings.labelKey = 'greeting:description';

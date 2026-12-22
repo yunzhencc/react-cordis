@@ -20,7 +20,12 @@ export interface WebBootGraph {
 }
 
 export function flattenWebBootEntries(entries: readonly WebBootEntry[]): WebBootEntry[] {
-  return entries.flatMap(entry => [entry, ...(entry.group && Array.isArray(entry.config) ? flattenWebBootEntries(entry.config as WebBootEntry[]) : [])]);
+  return entries.flatMap(entry => [
+    entry,
+    ...(entry.group && Array.isArray(entry.config)
+      ? flattenWebBootEntries(entry.config as WebBootEntry[])
+      : []),
+  ]);
 }
 
 export function assertWebBootGraph(graph: WebBootGraph): asserts graph is WebBootGraph {
@@ -67,7 +72,15 @@ export function sortWebBootEntries(entries: readonly WebBootEntry[]): WebBootEnt
       }
       visiting.delete(entry.id);
       visited.add(entry.id);
-      sorted.push(entry.group ? { ...entry, config: sort(entry.config as WebBootEntry[], new Set([...ancestors, ...byName.keys()]), disabled || !!entry.disabled) } : entry);
+      sorted.push(entry.group
+        ? {
+            ...entry,
+            config: sort(entry.config as WebBootEntry[], new Set([
+              ...ancestors,
+              ...byName.keys(),
+            ]), disabled || !!entry.disabled),
+          }
+        : entry);
     };
     for (const entry of rows) visit(entry, []);
     return sorted;
@@ -82,7 +95,16 @@ export function assertWebBootEntry(entry: WebBootEntry) {
     throw new TypeError('web boot graph entry name must be a non-empty string');
   if (entry.name.startsWith('cordis:') && entry.name !== 'cordis:group')
     throw new TypeError(`web boot graph unsupported builtin: ${entry.name}`);
-  const fields = new Set(['id', 'name', 'dependencies', 'config', 'group', 'disabled', 'inject', 'isolate']);
+  const fields = new Set([
+    'id',
+    'name',
+    'dependencies',
+    'config',
+    'group',
+    'disabled',
+    'inject',
+    'isolate',
+  ]);
   for (const key of Object.keys(entry)) {
     if (!fields.has(key))
       throw new TypeError(`web boot graph unsupported entry field: ${key}`);
@@ -93,8 +115,11 @@ export function assertWebBootEntry(entry: WebBootEntry) {
     if (entry[key] != null && typeof entry[key] !== 'boolean')
       throw new TypeError(`web boot graph ${key} must be boolean: ${entry.name}`);
   }
-  if (entry.inject != null && (!isJsonValue(entry.inject) || (Array.isArray(entry.inject) ? entry.inject.some(name => typeof name !== 'string') : typeof entry.inject !== 'object')))
+  if (entry.inject != null && (!isJsonValue(entry.inject) || (Array.isArray(entry.inject)
+    ? entry.inject.some(name => typeof name !== 'string')
+    : typeof entry.inject !== 'object'))) {
     throw new TypeError(`web boot graph inject must be service names or service config: ${entry.name}`);
+  }
   if (entry.isolate != null && (!isJsonValue(entry.isolate) || typeof entry.isolate !== 'object' || Array.isArray(entry.isolate) || Object.values(entry.isolate).some(value => value !== true && typeof value !== 'string')))
     throw new TypeError(`web boot graph isolate must map services to true or labels: ${entry.name}`);
   if (entry.group && (entry.name !== 'cordis:group' || !Array.isArray(entry.config)))

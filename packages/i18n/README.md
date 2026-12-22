@@ -67,8 +67,14 @@ export function Greeting() {
 ```ts
 // plugins/greeting/src/locales.ts
 export const greetingMessages = {
-  en: { title: 'Welcome', message: { welcome: 'Hello' } },
-  zh: { title: '欢迎', message: { welcome: '你好' } },
+  en: {
+    title: 'Welcome',
+    message: { welcome: 'Hello' }
+  },
+  zh: {
+    title: '欢迎',
+    message: { welcome: '你好' }
+  },
 } as const;
 ```
 
@@ -92,7 +98,11 @@ declare module 'i18next' {
 
 ```tsx
 ctx.i18n.register('greeting', greetingMessages);
-ctx.i18n.register('greeting', { ja: { message: { welcome: 'こんにちは' } } });
+ctx.i18n.register('greeting', {
+  ja: {
+    message: { welcome: 'こんにちは' }
+  }
+});
 
 // 以下写法会在类型检查时报错：
 // ctx.i18n.register('greting', { ja: { title: 'ようこそ' } });

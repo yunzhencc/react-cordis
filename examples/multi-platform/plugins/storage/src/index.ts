@@ -45,7 +45,9 @@ export function provideStorage(ctx: Context, backend: StorageBackend) {
   let stopped = false;
   ctx.effect(() => async () => {
     stopped = true;
-    await Promise.all([...documents.values()].map(document => document.close()));
+    await Promise.all([
+      ...documents.values(),
+    ].map(document => document.close()));
     await backend.close?.();
   });
   ctx.provide('storage', {

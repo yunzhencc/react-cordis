@@ -12,14 +12,36 @@ import { createPluginHost } from '../src/runtime';
 
 const graph = loadWebBootGraph(resolve(import.meta.dirname, '../cordis.yml'));
 const registry = new Map<string, () => Promise<PluginModule>>([
-  ['@react-cordis/renderer/react', async () => renderer],
-  ['@examples/multi-platform-favorites-controls', async () => controls],
-  ['@examples/multi-platform-favorites', async () => favorites],
-  ['@examples/tanstack-start/view', async () => view],
+  [
+    '@react-cordis/renderer/react',
+    async () => renderer,
+  ],
+  [
+    '@examples/multi-platform-favorites-controls',
+    async () => controls,
+  ],
+  [
+    '@examples/multi-platform-favorites',
+    async () => favorites,
+  ],
+  [
+    '@examples/tanstack-start/view',
+    async () => view,
+  ],
 ]);
 const configuration = { graph, registry };
-const alice = { items: [{ title: 'Alice private', url: 'https://example.com/alice' }], enabled: true };
-const bob = { items: [{ title: 'Bob private', url: 'https://example.com/bob' }], enabled: true };
+const alice = {
+  items: [
+    { title: 'Alice private', url: 'https://example.com/alice' },
+  ],
+  enabled: true,
+};
+const bob = {
+  items: [
+    { title: 'Bob private', url: 'https://example.com/bob' },
+  ],
+  enabled: true,
+};
 
 it('isolates concurrent requests and restores the SSR snapshot without sharing live services', async () => {
   const first = createPluginHost(configuration);
@@ -27,7 +49,10 @@ it('isolates concurrent requests and restores the SSR snapshot without sharing l
   const client = createPluginHost(configuration);
   let stale: favorites.Favorites | undefined;
   try {
-    await Promise.all([first.start(alice), second.start(bob)]);
+    await Promise.all([
+      first.start(alice),
+      second.start(bob),
+    ]);
     const html = renderToString(<SlotOwner owner={first.get().owner}><Slot name="root" /></SlotOwner>);
     expect(html).toContain('Alice private');
     expect(html).not.toContain('Bob private');
@@ -45,7 +70,11 @@ it('isolates concurrent requests and restores the SSR snapshot without sharing l
     stale = client.get().ctx.favorites;
   }
   finally {
-    await Promise.all([first.dispose(), second.dispose(), client.dispose()]);
+    await Promise.all([
+      first.dispose(),
+      second.dispose(),
+      client.dispose(),
+    ]);
   }
   await expect(stale!.add({ title: 'Late', url: 'https://example.com/late' })).rejects.toThrow('inactive');
 });
@@ -63,7 +92,12 @@ it('restores a disabled feature and rejects malformed hydration data', async () 
     await host.dispose();
   }
   const invalid = createPluginHost(configuration);
-  await expect(invalid.start({ enabled: true, items: [{ title: 'Unsafe', url: 'javascript:alert(1)' }] })).rejects.toThrow();
+  await expect(invalid.start({
+    enabled: true,
+    items: [
+      { title: 'Unsafe', url: 'javascript:alert(1)' },
+    ],
+  })).rejects.toThrow();
   await invalid.dispose();
 });
 

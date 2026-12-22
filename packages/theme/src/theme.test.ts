@@ -56,7 +56,12 @@ describe('themeRuntime', () => {
   it('uses configured storage, default, attribute and color-scheme policy', () => {
     localStorage.setItem('example:theme', 'invalid');
     document.documentElement.style.colorScheme = 'light dark';
-    const theme = createTheme({ storageKey: 'example:theme', defaultTheme: 'light', attribute: 'data-mode', enableColorScheme: false });
+    const theme = createTheme({
+      storageKey: 'example:theme',
+      defaultTheme: 'light',
+      attribute: 'data-mode',
+      enableColorScheme: false,
+    });
     expect(theme.snapshot.preference).toBe('light');
     theme.setTheme('dark');
     expect(localStorage.getItem('example:theme')).toBe('dark');
@@ -192,7 +197,15 @@ describe('themeRuntime', () => {
     expect(document.documentElement.dataset.theme).toBe('host');
   });
 
-  it.each([null, [], { storageKey: '' }, { defaultTheme: 'blue' }, { attribute: 'onclick' }, { attribute: 'data-' }, { enableColorScheme: 'yes' }].map(config => ({ config })))('rejects invalid config $config before changing the DOM', ({ config }) => {
+  it.each([
+    null,
+    [],
+    { storageKey: '' },
+    { defaultTheme: 'blue' },
+    { attribute: 'onclick' },
+    { attribute: 'data-' },
+    { enableColorScheme: 'yes' },
+  ].map(config => ({ config })))('rejects invalid config $config before changing the DOM', ({ config }) => {
     expect(() => createTheme(config as ThemeConfig)).toThrow(TypeError);
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
@@ -224,7 +237,9 @@ describe('themeRuntime', () => {
     const doc = new DOMParser().parseFromString(`<html class="host"><head><script>${themeModule.getThemeScript(config)}</script></head><body></body></html>`, 'text/html');
     expect(doc.querySelectorAll('script')).toHaveLength(1);
     runInNewContext(doc.querySelector('script')!.textContent!, { document: doc, window, localStorage });
-    expect(doc.documentElement.getAttribute(attribute)).toBe(attribute === 'class' ? 'host dark' : 'dark');
+    expect(doc.documentElement.getAttribute(attribute)).toBe(attribute === 'class'
+      ? 'host dark'
+      : 'dark');
     expect(doc.documentElement.style.colorScheme).toBe('dark');
     const runtime = createTheme(config);
     expect(runtime.snapshot).toEqual({ preference: 'system', resolvedTheme: 'dark' });

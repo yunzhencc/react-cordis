@@ -15,7 +15,12 @@ import { NavigationSidebar } from './sidebar';
 export { LayoutController } from './layout-controller';
 export type { LayoutSnapshot } from './layout-controller';
 
-export const inject = ['routes', 'uiRenderer', 'slots', 'i18n'];
+export const inject = [
+  'routes',
+  'uiRenderer',
+  'slots',
+  'i18n',
+];
 
 const layoutSlots = {
   'sidebar': { kind: 'single', scope: 'root' },
@@ -109,7 +114,14 @@ function AppLayout({ controller, slots }: { controller: LayoutController; slots:
       autoHiddenRef.current.workbench = false;
       controller.openWorkbench();
     }
-  }, [controller, hasWorkbench, hasWorkbenchOccupant, snapshot.sidebarOpen, snapshot.workbenchOpen, viewport.width]);
+  }, [
+    controller,
+    hasWorkbench,
+    hasWorkbenchOccupant,
+    snapshot.sidebarOpen,
+    snapshot.workbenchOpen,
+    viewport.width,
+  ]);
 
   useEffect(() => {
     if (!hasWorkbench)
@@ -184,12 +196,17 @@ function useViewport() {
 
 function useStoredSize(key: string, bounds: PanelBounds) {
   const [size, setSize] = useState(() => clamp(readStorage(key) ?? bounds.defaultSize, bounds));
-  return [clamp(size, bounds), setSize] as const;
+  return [
+    clamp(size, bounds),
+    setSize,
+  ] as const;
 }
 
 function useStoredRatio(key: string, width: number, bounds: PanelBounds) {
   const [ratio] = useState(() => readStorage(key));
-  return clamp(ratio === undefined ? bounds.defaultSize : ratio * width, bounds);
+  return clamp(ratio === undefined
+    ? bounds.defaultSize
+    : ratio * width, bounds);
 }
 
 function readViewport() {

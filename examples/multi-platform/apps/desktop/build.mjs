@@ -10,12 +10,14 @@ async function buildDesktop() {
       configFile: false,
       root: import.meta.dirname,
       plugins: entry === 'main'
-        ? [cordisWebBoot({
-            configPath: resolve(import.meta.dirname, 'cordis.main.yml'),
-            virtualModuleId: 'virtual:cordis-main',
-            manifestFileName: 'main.boot.json',
-            target: 'node',
-          })]
+        ? [
+            cordisWebBoot({
+              configPath: resolve(import.meta.dirname, 'cordis.main.yml'),
+              virtualModuleId: 'virtual:cordis-main',
+              manifestFileName: 'main.boot.json',
+              target: 'node',
+            }),
+          ]
         : [],
       build: {
         target: 'node24',
@@ -23,10 +25,18 @@ async function buildDesktop() {
         emptyOutDir: entry === 'main',
         lib: {
           entry: resolve(import.meta.dirname, `src/${entry}.ts`),
-          formats: [entry === 'main' ? 'es' : 'cjs'],
-          fileName: () => `${entry}.${entry === 'main' ? 'mjs' : 'cjs'}`,
+          formats: [
+            entry === 'main'
+              ? 'es'
+              : 'cjs',
+          ],
+          fileName: () => `${entry}.${entry === 'main'
+            ? 'mjs'
+            : 'cjs'}`,
         },
-        rolldownOptions: { external: ['electron', /^node:/] },
+        rolldownOptions: {
+          external: ['electron', /^node:/],
+        },
       },
     });
   }

@@ -10,8 +10,10 @@
     "dev": "vite --port 3001",
     "start": "node .output/server/index.mjs"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@react-cordis/boot": "workspace:*",

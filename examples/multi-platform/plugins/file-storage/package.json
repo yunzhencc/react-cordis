@@ -6,8 +6,10 @@
     ".": "./src/index.ts",
     "./ipc": "./src/ipc.ts"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-storage": "workspace:*"
   },
   "devDependencies": {

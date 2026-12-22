@@ -4,8 +4,16 @@ import { beforeAll, expect, it } from 'vitest';
 
 let html: string;
 beforeAll(async () => {
-  const result = await build({ root: import.meta.dirname, logLevel: 'silent', build: { write: false } });
-  const outputs = (Array.isArray(result) ? result : [result]).flatMap(result => 'output' in result ? result.output : []);
+  const result = await build({
+    root: import.meta.dirname,
+    logLevel: 'silent',
+    build: { write: false },
+  });
+  const outputs = (Array.isArray(result)
+    ? result
+    : [result]).flatMap(result => 'output' in result
+    ? result.output
+    : []);
   const asset = outputs.find(output => output.type === 'asset' && output.fileName === 'index.html');
   if (!asset || asset.type !== 'asset')
     throw new Error('built index.html missing');

@@ -17,7 +17,10 @@ const Null = () => null;
 
 beforeEach(() => {
   localStorage.clear();
-  Object.defineProperty(navigator, 'languages', { configurable: true, value: ['zh-CN'] });
+  Object.defineProperty(navigator, 'languages', {
+    configurable: true,
+    value: ['zh-CN'],
+  });
 });
 
 async function bootSettings(path: string) {
@@ -27,7 +30,10 @@ async function bootSettings(path: string) {
   for (const module of [
     { apply: applyI18n },
     { inject: rendererInject, apply: applyRenderer },
-    { inject: ['slots', 'uiRenderer'], apply: applyRouter },
+    {
+      inject: ['slots', 'uiRenderer'],
+      apply: applyRouter,
+    },
     appLayout,
     {
       inject: ['routes', 'slots'],
@@ -44,7 +50,10 @@ async function bootSettings(path: string) {
         }));
       },
     },
-    { inject: ['routes', 'slots', 'i18n'], apply },
+    {
+      inject: ['routes', 'slots', 'i18n'],
+      apply,
+    },
   ]) {
     const fiber = ctx.plugin(module);
     fibers.push(fiber);
@@ -86,7 +95,9 @@ describe('settings layout', () => {
     expect(container.querySelector('[data-settings-sidebar]')).not.toBeNull();
     expect(container.textContent).toContain('返回应用');
     expect(container.textContent).not.toContain('Return to app');
-    expect([...container.querySelectorAll('[data-settings-menu] a')].map(link => link.textContent)).toEqual([
+    expect([
+      ...container.querySelectorAll('[data-settings-menu] a'),
+    ].map(link => link.textContent)).toEqual([
       'Appearance',
       'Keyboard shortcuts',
     ]);

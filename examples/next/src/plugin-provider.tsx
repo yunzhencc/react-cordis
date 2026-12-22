@@ -48,7 +48,11 @@ export function PluginPanel() {
         <button type="button" className="quiet" aria-pressed={context.initial.enabled} disabled>{context.initial.enabled ? '停用收藏插件' : '启用收藏插件'}</button>
       </div>
       {context.error && <p role="alert">{context.error}</p>}
-      <div className="panel">{context.initial.enabled ? <FavoritesView items={context.initial.items} /> : <Disabled />}</div>
+      <div className="panel">
+        {context.initial.enabled
+          ? <FavoritesView items={context.initial.items} />
+          : <Disabled />}
+      </div>
     </>
   );
 }
@@ -79,7 +83,11 @@ function LivePanel({ runtime }: { runtime: PluginRuntime }) {
     <>
       <div className="toolbar">
         <span>我的清单</span>
-        <button type="button" className="quiet" disabled={busy} aria-pressed={enabled} onClick={() => { void toggle(); }}>{busy ? '切换中…' : enabled ? '停用收藏插件' : '启用收藏插件'}</button>
+        <button type="button" className="quiet" disabled={busy} aria-pressed={enabled} onClick={() => { void toggle(); }}>
+          {busy
+            ? '切换中…'
+            : enabled ? '停用收藏插件' : '启用收藏插件'}
+        </button>
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="panel">

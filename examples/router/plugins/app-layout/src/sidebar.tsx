@@ -42,8 +42,12 @@ function findMatchedSidebar(routes: readonly RouteSnapshot[], pathname: string) 
 
 function toMatchableRouteObjects(routes: readonly RouteSnapshot[]): RouteObject[] {
   const children = new Map<string | undefined, typeof routes>();
-  for (const route of routes)
-    children.set(route.parentId, [...children.get(route.parentId) ?? [], route]);
+  for (const route of routes) {
+    children.set(route.parentId, [
+      ...children.get(route.parentId) ?? [],
+      route,
+    ]);
+  }
 
   const build = (route: typeof routes[number]): RouteObject => {
     if (route.index)

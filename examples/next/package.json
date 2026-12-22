@@ -2,15 +2,19 @@
   "name": "@examples/next",
   "type": "module",
   "private": true,
-  "exports": { "./view": "./src/plugins/favorites-view.tsx" },
+  "exports": {
+    "./view": "./src/plugins/favorites-view.tsx"
+  },
   "scripts": {
     "generate": "node scripts/generate-boot.ts",
     "dev": "pnpm generate && next dev --port 3002",
     "build": "pnpm generate && next build",
     "start": "next start --port 3002"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@react-cordis/boot": "workspace:*",

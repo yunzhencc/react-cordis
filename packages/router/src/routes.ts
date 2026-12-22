@@ -131,7 +131,9 @@ export class RouteRegistry extends Service {
           stop();
           if (error && typeof error === 'object' && 'code' in error && error.code === 'INACTIVE_EFFECT')
             return;
-          const failure = error instanceof Error ? error : new Error(String(error));
+          const failure = error instanceof Error
+            ? error
+            : new Error(String(error));
           queueMicrotask(() => {
             throw failure;
           });
@@ -162,8 +164,11 @@ export class RouteRegistry extends Service {
       throw new Error(`index route cannot have a path: "${route.id}"`);
     if (route.path !== undefined && (!route.path.trim() || route.path.startsWith('/') || route.path === '.' || route.path === '..'))
       throw new Error(`route path must be a non-empty relative path: "${route.id}"`);
-    if ([...this.routes.values()].some(existing => existing.parentId === route.parentId && existing.index && route.index))
+    if ([
+      ...this.routes.values(),
+    ].some(existing => existing.parentId === route.parentId && existing.index && route.index)) {
       throw new Error(`only one index route is allowed under parent: "${route.parentId ?? 'root'}"`);
+    }
 
     let parentId = route.parentId;
     while (parentId !== undefined) {
@@ -192,7 +197,9 @@ export class RouteRegistry extends Service {
     const record = this.record(route.id);
     record.epoch += 1;
     removed.push(record);
-    for (const child of [...this.routes.values()]) {
+    for (const child of [
+      ...this.routes.values(),
+    ]) {
       if (child.parentId === route.id)
         this.removeTree(child, removed);
     }
@@ -207,7 +214,10 @@ export class RouteRegistry extends Service {
   private record(id: string) {
     let record = this.records.get(id);
     if (!record) {
-      record = { epoch: 0, listeners: new Set() };
+      record = {
+        epoch: 0,
+        listeners: new Set(),
+      };
       this.records.set(id, record);
     }
     return record;
@@ -236,7 +246,9 @@ export class RouteRegistry extends Service {
       this.transactionDepth -= 1;
       if (!this.transactionDepth && this.changed) {
         this.changed = false;
-        this.currentSnapshot = Object.freeze([...this.routes.values()]);
+        this.currentSnapshot = Object.freeze([
+          ...this.routes.values(),
+        ]);
         this.notify([...this.listeners]);
       }
     }
@@ -245,10 +257,15 @@ export class RouteRegistry extends Service {
 
 function copyRoute(route: RouteDefinition): RouteSnapshot {
   const children = route.children && Object.freeze(Object.fromEntries(
-    Object.entries(route.children).map(([name, spec]) => [name, Object.freeze({ ...spec })]),
+    Object.entries(route.children).map(([name, spec]) => [
+      name,
+      Object.freeze({ ...spec }),
+    ]),
   ));
   return Object.freeze({
     ...route,
-    ...(children ? { children } : {}),
+    ...(children
+      ? { children }
+      : {}),
   });
 }

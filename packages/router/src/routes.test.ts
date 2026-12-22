@@ -6,21 +6,59 @@ import { RouteRegistry } from './routes';
 const Null = () => null;
 
 const invalidDefinitions: RouteDefinition[][] = [
-  [{ id: 'same', Component: Null }, { id: 'same', Component: Null }],
-  [{ id: 'index', index: true, path: 'bad', Component: Null }],
-  [{ id: 'child', parentId: 'missing', path: 'child', Component: Null }],
-  [{ id: 'empty', path: '', Component: Null }],
-  [{ id: 'absolute', path: '/absolute', Component: Null }],
+  [
+    { id: 'same', Component: Null },
+    { id: 'same', Component: Null },
+  ],
+  [
+    {
+      id: 'index',
+      index: true,
+      path: 'bad',
+      Component: Null,
+    },
+  ],
+  [
+    {
+      id: 'child',
+      parentId: 'missing',
+      path: 'child',
+      Component: Null,
+    },
+  ],
+  [
+    { id: 'empty', path: '', Component: Null },
+  ],
+  [
+    { id: 'absolute', path: '/absolute', Component: Null },
+  ],
   [
     { id: 'parent', Component: Null },
-    { id: 'first', parentId: 'parent', index: true, Component: Null },
-    { id: 'second', parentId: 'parent', index: true, Component: Null },
+    {
+      id: 'first',
+      parentId: 'parent',
+      index: true,
+      Component: Null,
+    },
+    {
+      id: 'second',
+      parentId: 'parent',
+      index: true,
+      Component: Null,
+    },
   ],
   [
     { id: 'index-parent', index: true, Component: Null },
-    { id: 'child', parentId: 'index-parent', path: 'child', Component: Null },
+    {
+      id: 'child',
+      parentId: 'index-parent',
+      path: 'child',
+      Component: Null,
+    },
   ],
-  [{ id: 'cycle', parentId: 'cycle', Component: Null }],
+  [
+    { id: 'cycle', parentId: 'cycle', Component: Null },
+  ],
 ];
 
 async function bootRoutes() {
@@ -32,36 +70,79 @@ async function bootRoutes() {
     },
   });
   await fiber.await();
-  return { ctx, routes, dispose: () => fiber.dispose() };
+  return {
+    ctx,
+    routes,
+    dispose: () => fiber.dispose(),
+  };
 }
 
 describe('route registry', () => {
   it.each([undefined, 'stable'])('rolls back a failed route under %s and its descendants without losing existing routes', async (parentId) => {
     const { ctx, dispose } = await bootRoutes();
     ctx.routes.register({ id: 'stable', Component: Null });
-    ctx.routes.register({ id: 'existing', parentId: 'stable', path: 'existing', Component: Null });
+    ctx.routes.register({
+      id: 'existing',
+      parentId: 'stable',
+      path: 'existing',
+      Component: Null,
+    });
     let removeChild = () => {};
     ctx.routes.inject('candidate', () => {
-      removeChild = ctx.routes.register({ id: 'child', parentId: 'candidate', path: 'child', Component: Null });
-      ctx.routes.register({ id: 'grandchild', parentId: 'child', path: 'nested', Component: Null });
-      ctx.routes.register({ id: 'sibling', parentId: 'candidate', path: 'sibling', Component: Null });
+      removeChild = ctx.routes.register({
+        id: 'child',
+        parentId: 'candidate',
+        path: 'child',
+        Component: Null,
+      });
+      ctx.routes.register({
+        id: 'grandchild',
+        parentId: 'child',
+        path: 'nested',
+        Component: Null,
+      });
+      ctx.routes.register({
+        id: 'sibling',
+        parentId: 'candidate',
+        path: 'sibling',
+        Component: Null,
+      });
     });
     const failure = new Error('route notification failed');
     const stop = ctx.routes.subscribe(() => {
-      throw ctx.routes.snapshot().some(route => route.id === 'candidate') ? failure : new Error('cleanup notification failed');
+      throw ctx.routes.snapshot().some(route => route.id === 'candidate')
+        ? failure
+        : new Error('cleanup notification failed');
     });
     const snapshots: string[][] = [];
     const stopHealthy = ctx.routes.subscribe(() => snapshots.push(ctx.routes.snapshot().map(route => route.id)));
 
-    expect(() => ctx.routes.register({ id: 'candidate', parentId, path: 'candidate', Component: Null })).toThrow(failure);
+    expect(() => ctx.routes.register({
+      id: 'candidate',
+      parentId,
+      path: 'candidate',
+      Component: Null,
+    })).toThrow(failure);
     expect(ctx.routes.snapshot().map(route => route.id)).toEqual(['stable', 'existing']);
     expect(snapshots.at(-1)).toEqual(['stable', 'existing']);
     stop();
     stopHealthy();
     const removeStaleChild = removeChild;
-    const removeReplacement = ctx.routes.register({ id: 'candidate', parentId, path: 'candidate', Component: Null });
+    const removeReplacement = ctx.routes.register({
+      id: 'candidate',
+      parentId,
+      path: 'candidate',
+      Component: Null,
+    });
     removeStaleChild();
-    expect(ctx.routes.snapshot().map(route => route.id)).toEqual(['stable', 'existing', 'candidate', 'child', 'grandchild', 'sibling']);
+    expect(ctx.routes.snapshot().map(route => route.id)).toEqual([
+      'stable',
+      'existing',
+      'candidate',
+      'child',
+      'grandchild',
+      'sibling',
+    ]);
     removeReplacement();
     expect(ctx.routes.snapshot().map(route => route.id)).toEqual(['stable', 'existing']);
     await dispose();
@@ -70,14 +151,24 @@ describe('route registry', () => {
   it('preserves a replacement subtree created during removal notifications', async () => {
     const { ctx, dispose } = await bootRoutes();
     const removeParent = ctx.routes.register({ id: 'parent', Component: Null });
-    ctx.routes.register({ id: 'old-child', parentId: 'parent', path: 'old', Component: Null });
+    ctx.routes.register({
+      id: 'old-child',
+      parentId: 'parent',
+      path: 'old',
+      Component: Null,
+    });
     let replaced = false;
     const stop = ctx.routes.inject('parent', () => () => {
       if (replaced)
         return;
       replaced = true;
       ctx.routes.register({ id: 'parent', Component: Null });
-      ctx.routes.register({ id: 'new-child', parentId: 'parent', path: 'new', Component: Null });
+      ctx.routes.register({
+        id: 'new-child',
+        parentId: 'parent',
+        path: 'new',
+        Component: Null,
+      });
     });
 
     removeParent();
@@ -238,7 +329,10 @@ describe('route registry', () => {
     unsubscribe();
 
     expect(ctx.routes.snapshot()).not.toBe(initial);
-    expect(changes).toEqual([['parent'], []]);
+    expect(changes).toEqual([
+      ['parent'],
+      [],
+    ]);
     await dispose();
   });
 
@@ -248,7 +342,9 @@ describe('route registry', () => {
       id: 'settings',
       path: 'settings',
       Component: Null,
-      children: { 'settings.section': { kind: 'list', scope: 'root' } },
+      children: {
+        'settings.section': { kind: 'list', scope: 'root' },
+      },
     };
     const remove = ctx.routes.register(definition);
     const snapshot = ctx.routes.snapshot();

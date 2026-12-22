@@ -38,7 +38,9 @@ function DashboardNavigation() {
 
 export const inject = ['i18n', 'appLayout', 'routes', 'slots'];
 
-const childSlots = { 'dashboard.workbench': { kind: 'single', scope: 'root' } } as const;
+const childSlots = {
+  'dashboard.workbench': { kind: 'single', scope: 'root' },
+} as const;
 
 type DashboardSlots = typeof childSlots;
 

@@ -79,10 +79,20 @@ core.register({ name: 'contract.typo' }, Null);
 // @ts-expect-error Core registration also requires a list id.
 core.register({ name: 'contract.list' }, Null);
 
-const wrongKind = { 'contract.list': { kind: 'single', scope: 'root' } } as const;
-const unknownChildren = { ...declarations, 'contract.typo': { kind: 'single', scope: 'root' } } as const;
+const wrongKind = {
+  'contract.list': { kind: 'single', scope: 'root' },
+} as const;
+const unknownChildren = {
+  ...declarations,
+  'contract.typo': { kind: 'single', scope: 'root' },
+} as const;
 const route = { id: 'contract', Component: Null, children: declarations };
-const entry = { ...route, label: 'Contract', group: { id: 'test', label: 'Test', order: 0 }, order: 0 };
+const entry = {
+  ...route,
+  label: 'Contract',
+  group: { id: 'test', label: 'Test', order: 0 },
+  order: 0,
+};
 const validRoute: RouteDefinition = route;
 const validEntry: SettingsEntry = entry;
 ctx.routes.register(validRoute);
@@ -90,8 +100,10 @@ settings.register(validEntry);
 
 // @ts-expect-error A declared name fixes its kind.
 const wrongMap: SlotMap = wrongKind;
-// @ts-expect-error Only root scope is supported.
-const wrongScope: SlotMap = { 'contract.single': { kind: 'single', scope: 'session' } };
+const wrongScope: SlotMap = {
+  // @ts-expect-error Only root scope is supported.
+  'contract.single': { kind: 'single', scope: 'session' },
+};
 // @ts-expect-error Owners cannot change a contract's kind.
 ctx.slots.createOwner('contract', wrongKind);
 // @ts-expect-error Core declarations reject unknown keys in named maps.
@@ -122,4 +134,10 @@ settings.register({ ...entry, children: unionChildren });
 // @ts-expect-error The renderer bridge checks every union branch.
 ctx.uiRenderer.slots.createOwner('contract', unionChildren);
 
-void [slot, typo, validMap, wrongMap, wrongScope];
+void [
+  slot,
+  typo,
+  validMap,
+  wrongMap,
+  wrongScope,
+];

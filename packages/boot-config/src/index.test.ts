@@ -27,22 +27,40 @@ function fixture(config: string, packages: Record<string, object>) {
 function plugin(metadata?: object) {
   return {
     exports: { '.': './index.ts' },
-    ...(metadata === undefined ? {} : { cordis: metadata }),
+    ...(metadata === undefined
+      ? {}
+      : { cordis: metadata }),
   };
 }
 
 it.each([
   './index.ts',
   { '.': './index.ts' },
-  { '.': { types: './index.d.ts', default: './index.ts' } },
+  {
+    '.': { types: './index.d.ts', default: './index.ts' },
+  },
   { types: './index.d.ts', default: './index.ts' },
 ])('accepts a package root export: %j', (exports) => {
-  const configPath = fixture('- id: plugin\n  name: plugin\n', { plugin: { exports } });
-  expect(loadWebBootGraph(configPath).entries).toEqual([{ id: 'plugin', name: 'plugin', dependencies: [] }]);
+  const configPath = fixture('- id: plugin\n  name: plugin\n', {
+    plugin: { exports },
+  });
+  expect(loadWebBootGraph(configPath).entries).toEqual([
+    { id: 'plugin', name: 'plugin', dependencies: [] },
+  ]);
 });
 
-it.each([undefined, null, { './client': './index.ts' }, { '.': null }, { '.': { types: './index.d.ts' } }])('rejects packages without a runtime root export: %j', (exports) => {
-  const configPath = fixture('- id: plugin\n  name: plugin\n', { plugin: { exports } });
+it.each([
+  undefined,
+  null,
+  { './client': './index.ts' },
+  { '.': null },
+  {
+    '.': { types: './index.d.ts' },
+  },
+])('rejects packages without a runtime root export: %j', (exports) => {
+  const configPath = fixture('- id: plugin\n  name: plugin\n', {
+    plugin: { exports },
+  });
   expect(() => loadWebBootGraph(configPath)).toThrow('root export missing');
 });
 
@@ -55,7 +73,9 @@ it('retains disabled rows without requiring their dependencies', () => {
   disabled: true
 `, {
     '@fixture/renderer': plugin(),
-    '@fixture/dashboard': plugin({ inject: ['@fixture/missing'] }),
+    '@fixture/dashboard': plugin({
+      inject: ['@fixture/missing'],
+    }),
   });
 
   expect(loadWebBootGraph(configPath).entries.map(entry => entry.id)).toEqual(['renderer', 'dashboard']);
@@ -63,14 +83,25 @@ it('retains disabled rows without requiring their dependencies', () => {
 
 it.each(['plugin', '@fixture/plugin'])('loads explicit subpath exports from %s without changing the import specifier', (name) => {
   const configPath = fixture(`- id: root\n  name: '${name}'\n- id: react\n  name: '${name}/react'\n`, {
-    [name]: { exports: { '.': './index.ts', './react': { types: './react.d.ts', default: './react.ts' } } },
+    [name]: {
+      exports: {
+        '.': './index.ts',
+        './react': { types: './react.d.ts', default: './react.ts' },
+      },
+    },
   });
   expect(loadWebBootGraph(configPath).entries.map(entry => entry.name)).toEqual([name, `${name}/react`]);
 });
 
-it.each([undefined, null, { types: './react.d.ts' }])('rejects missing or type-only subpath exports: %j', (entry) => {
+it.each([
+  undefined,
+  null,
+  { types: './react.d.ts' },
+])('rejects missing or type-only subpath exports: %j', (entry) => {
   const configPath = fixture('- id: react\n  name: plugin/react\n', {
-    plugin: { exports: { '.': './index.ts', './react': entry } },
+    plugin: {
+      exports: { '.': './index.ts', './react': entry },
+    },
   });
   expect(() => loadWebBootGraph(configPath)).toThrow('./react export missing');
 });
@@ -83,7 +114,9 @@ it('sorts enabled entries by their package metadata dependencies', () => {
   name: '@fixture/renderer'
 `, {
     '@fixture/renderer': plugin(),
-    '@fixture/dashboard': plugin({ inject: ['@fixture/renderer'] }),
+    '@fixture/dashboard': plugin({
+      inject: ['@fixture/renderer'],
+    }),
   });
 
   expect(loadWebBootGraph(configPath).entries.map(entry => entry.id)).toEqual(['renderer', 'dashboard']);
@@ -96,7 +129,9 @@ it('reports only enabled package manifests before parsing them so failed reads r
 - id: disabled
   name: '@fixture/disabled'
   disabled: true
-`, { '@fixture/renderer': plugin() });
+`, {
+    '@fixture/renderer': plugin(),
+  });
   const manifestPath = join(dirname(configPath), 'node_modules/@fixture/renderer/package.json');
   const files: string[] = [];
   loadWebBootGraph(configPath, file => files.push(file));
@@ -108,7 +143,10 @@ it('reports only enabled package manifests before parsing them so failed reads r
   expect(files).toEqual([configPath, manifestPath]);
 });
 
-it.each([plugin(), plugin({})])('accepts plugins without package dependencies', (manifest) => {
+it.each([
+  plugin(),
+  plugin({}),
+])('accepts plugins without package dependencies', (manifest) => {
   const configPath = fixture(`- id: renderer\n  name: '@fixture/renderer'\n`, {
     '@fixture/renderer': manifest,
   });
@@ -118,18 +156,45 @@ it.each([plugin(), plugin({})])('accepts plugins without package dependencies', 
   ]);
 });
 
-it.each([null, 'web', [], { inject: null }, { inject: 'renderer' }, { inject: [42] }].map(cordis => ({ cordis })))('rejects malformed cordis metadata: $cordis', ({ cordis }) => {
+it.each([
+  null,
+  'web',
+  [],
+  { inject: null },
+  { inject: 'renderer' },
+  {
+    inject: [42],
+  },
+].map(cordis => ({ cordis })))('rejects malformed cordis metadata: $cordis', ({ cordis }) => {
   const configPath = fixture(`- id: renderer\n  name: '@fixture/renderer'\n`, {
-    '@fixture/renderer': { ...plugin(), cordis },
+    '@fixture/renderer': {
+      ...plugin(),
+      cordis,
+    },
   });
 
   expect(() => loadWebBootGraph(configPath)).toThrow(/cordis|inject/);
 });
 
 it.each([
-  [() => fixture(`- id: missing-root\n  name: '@fixture/missing-root'\n`, { '@fixture/missing-root': {} }), /root export missing/],
-  [() => fixture(`- id: dashboard\n  name: '@fixture/dashboard'\n`, { '@fixture/dashboard': plugin({ inject: ['@fixture/missing'] }) }), /injects inactive package/],
-  [() => fixture(`- id: invalid\n  name: '@fixture/invalid'\n  config: !!js/function >\n    function () {}\n`, { '@fixture/invalid': plugin() }), /!!js/],
+  [
+    () => fixture(`- id: missing-root\n  name: '@fixture/missing-root'\n`, { '@fixture/missing-root': {} }),
+    /root export missing/,
+  ],
+  [
+    () => fixture(`- id: dashboard\n  name: '@fixture/dashboard'\n`, {
+      '@fixture/dashboard': plugin({
+        inject: ['@fixture/missing'],
+      }),
+    }),
+    /injects inactive package/,
+  ],
+  [
+    () => fixture(`- id: invalid\n  name: '@fixture/invalid'\n  config: !!js/function >\n    function () {}\n`, {
+      '@fixture/invalid': plugin(),
+    }),
+    /!!js/,
+  ],
 ])('rejects invalid boot config input', (createFixture, error) => {
   expect(() => loadWebBootGraph(createFixture())).toThrow(error);
 });
@@ -137,7 +202,11 @@ it.each([
 it('composes bundle patches, root entries, and app patches with official replacement and insert semantics', () => {
   const configPath = fixture('- id: root\n  name: plugin\n  config: { root: true }\n', {
     plugin: plugin(),
-    bundle: { dsh: { bundle: { patch: './layer.yml' } } },
+    bundle: {
+      dsh: {
+        bundle: { patch: './layer.yml' },
+      },
+    },
   });
   writeFileSync(join(dirname(configPath), 'node_modules/bundle/layer.yml'), `
 - insert:
@@ -162,14 +231,25 @@ it('composes bundle patches, root entries, and app patches with official replace
   disabled: true
 `);
   const files: string[] = [];
-  const graph = loadWebBootGraph(configPath, path => files.push(path), { bundles: ['bundle'], patches: ['app.yml'] });
+  const graph = loadWebBootGraph(configPath, path => files.push(path), {
+    bundles: ['bundle'],
+    patches: ['app.yml'],
+  });
   expect(graph.entries[0]).toEqual({
     id: 'group',
     name: 'cordis:group',
     group: true,
     isolate: { service: true },
     dependencies: [],
-    config: [{ id: 'nested', name: 'plugin', dependencies: [], inject: ['service'], config: { app: true } }],
+    config: [
+      {
+        id: 'nested',
+        name: 'plugin',
+        dependencies: [],
+        inject: ['service'],
+        config: { app: true },
+      },
+    ],
   });
   expect(graph.entries[1]?.disabled).toBe(true);
   expect(files).toContain(join(dirname(configPath), 'node_modules/bundle/layer.yml'));
@@ -178,7 +258,9 @@ it('composes bundle patches, root entries, and app patches with official replace
 
 it('rejects bundles without patch metadata', () => {
   const configPath = fixture('[]', { bundle: {} });
-  expect(() => loadWebBootGraph(configPath, undefined, { bundles: ['bundle'] })).toThrow('dsh.bundle.patch');
+  expect(() => loadWebBootGraph(configPath, undefined, {
+    bundles: ['bundle'],
+  })).toThrow('dsh.bundle.patch');
 });
 
 it.each([
@@ -196,7 +278,9 @@ it.each([
 it('rejects unsafe values in patch files before applying them', () => {
   const configPath = fixture('[]', {});
   writeFileSync(join(dirname(configPath), 'app.yml'), '- id: nonexistent\n  config: !!js "1 + 1"\n');
-  expect(() => loadWebBootGraph(configPath, undefined, { patches: ['app.yml'] })).toThrow('!!js');
+  expect(() => loadWebBootGraph(configPath, undefined, {
+    patches: ['app.yml'],
+  })).toThrow('!!js');
 });
 
 it('retains unavailable disabled entries and descendants without resolving packages', () => {
@@ -209,35 +293,59 @@ it('retains unavailable disabled entries and descendants without resolving packa
     - id: child
       name: unavailable
 `, {});
-  expect(loadWebBootGraph(configPath).entries[0]?.config).toEqual([{ id: 'child', name: 'unavailable', dependencies: [] }]);
+  expect(loadWebBootGraph(configPath).entries[0]?.config).toEqual([
+    { id: 'child', name: 'unavailable', dependencies: [] },
+  ]);
 });
 
 it('applies bundle layers in caller order and app patches after root entries', () => {
   const configPath = fixture('- id: root\n  name: plugin/root\n', {
-    plugin: { exports: { '.': './index.ts', './root': './root.ts' } },
-    base: { dsh: { bundle: { patch: './layer.yml' } } },
-    overlay: { dsh: { bundle: { patch: './layer.yml' } } },
+    plugin: {
+      exports: { '.': './index.ts', './root': './root.ts' },
+    },
+    base: {
+      dsh: {
+        bundle: { patch: './layer.yml' },
+      },
+    },
+    overlay: {
+      dsh: {
+        bundle: { patch: './layer.yml' },
+      },
+    },
   });
   writeFileSync(join(dirname(configPath), 'node_modules/base/layer.yml'), '- insert:\n    - id: bundled\n      name: plugin\n      config: { base: true }\n');
   writeFileSync(join(dirname(configPath), 'node_modules/overlay/layer.yml'), '- id: bundled\n  config: { overlay: true }\n');
   writeFileSync(join(dirname(configPath), 'app.yml'), '- id: root\n  config: { application: true }\n');
-  const graph = loadWebBootGraph(configPath, undefined, { bundles: ['base', 'overlay'], patches: ['app.yml'] });
-  expect(graph.entries.map(entry => entry.config)).toEqual([{ overlay: true }, { application: true }]);
+  const graph = loadWebBootGraph(configPath, undefined, {
+    bundles: ['base', 'overlay'],
+    patches: ['app.yml'],
+  });
+  expect(graph.entries.map(entry => entry.config)).toEqual([
+    { overlay: true },
+    { application: true },
+  ]);
 });
 
 it('resolves a disabled row when an application patch enables it', () => {
   const configPath = fixture('- id: optional\n  name: unavailable\n  disabled: true\n', {});
   writeFileSync(join(dirname(configPath), 'app.yml'), '- id: optional\n  disabled: false\n');
-  expect(() => loadWebBootGraph(configPath, undefined, { patches: ['app.yml'] })).toThrow();
+  expect(() => loadWebBootGraph(configPath, undefined, {
+    patches: ['app.yml'],
+  })).toThrow();
 });
 
 it('retains official object-form service injection without treating it as package dependencies', () => {
-  const configPath = fixture('- id: plugin\n  name: plugin\n  inject: { service: { optional: true } }\n', { plugin: plugin() });
+  const configPath = fixture('- id: plugin\n  name: plugin\n  inject: { service: { optional: true } }\n', {
+    plugin: plugin(),
+  });
   expect(loadWebBootGraph(configPath).entries[0]).toEqual({
     id: 'plugin',
     name: 'plugin',
     dependencies: [],
-    inject: { service: { optional: true } },
+    inject: {
+      service: { optional: true },
+    },
   });
 });
 

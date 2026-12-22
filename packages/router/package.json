@@ -6,10 +6,10 @@
     ".": "./src/index.tsx"
   },
   "peerDependencies": {
-    "react": ">=19.2.3 <20"
+    "@deepseek-ai/cordis": "^4.2.1",
+    "react": ">=19"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@react-cordis/renderer": "workspace:*",
     "@react-cordis/slots": "workspace:*",
     "react-router-dom": "^7.18.8"

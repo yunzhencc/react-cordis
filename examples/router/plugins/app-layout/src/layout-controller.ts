@@ -18,14 +18,22 @@ export function getWorkspaceWidth(shellWidth: number, sidebarOpen: boolean, side
 export function getSidebarBounds(shellWidth: number): PanelBounds {
   const minSize = 240;
   const maxSize = Math.max(minSize, Math.min(520, shellWidth - minSize));
-  return { defaultSize: clamp(275, minSize, maxSize), maxSize, minSize };
+  return {
+    defaultSize: clamp(275, minSize, maxSize),
+    maxSize,
+    minSize,
+  };
 }
 
 export function getWorkbenchBounds(workspaceWidth: number, shellHeight: number): PanelBounds {
   const minSize = 320;
   const maxSize = Math.max(minSize, workspaceWidth - MAIN_MIN_WIDTH);
   const defaultSize = Math.max(minSize, Math.min(shellHeight * 1.6, workspaceWidth - 500, 640));
-  return { defaultSize: clamp(defaultSize, minSize, maxSize), maxSize, minSize };
+  return {
+    defaultSize: clamp(defaultSize, minSize, maxSize),
+    maxSize,
+    minSize,
+  };
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -58,7 +66,10 @@ export class LayoutController {
   toggleWorkbench = () => this.update({ workbenchOpen: !this.current.workbenchOpen });
 
   private update(change: Partial<LayoutSnapshot>) {
-    const next = { ...this.current, ...change };
+    const next = {
+      ...this.current,
+      ...change,
+    };
     if (next.sidebarOpen === this.current.sidebarOpen && next.workbenchOpen === this.current.workbenchOpen)
       return;
     this.current = Object.freeze(next);
@@ -83,7 +94,9 @@ export function readStorage(key: string) {
     if (stored === null || !stored.trim())
       return undefined;
     const value = Number(stored);
-    return Number.isFinite(value) ? value : undefined;
+    return Number.isFinite(value)
+      ? value
+      : undefined;
   }
   catch {
     return undefined;

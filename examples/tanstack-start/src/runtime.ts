@@ -40,14 +40,19 @@ export function createPluginHost(configuration: { graph: WebBootGraph; registry:
       });
       const graph = {
         ...configuration.graph,
-        entries: configuration.graph.entries.map(entry => entry.id === 'favorites' ? { ...entry, disabled: !snapshot.enabled } : entry),
+        entries: configuration.graph.entries.map(entry => entry.id === 'favorites'
+          ? { ...entry, disabled: !snapshot.enabled }
+          : entry),
       };
       await activateWebBootGraph(ctx, graph, configuration.registry);
       await ctx.favoritesControls.ready();
       return {
         ctx,
         owner: ctx.slots.createRootOwner(),
-        snapshot: (): PluginSnapshot => ({ items, enabled: ctx.favoritesControls.getSnapshot() }),
+        snapshot: (): PluginSnapshot => ({
+          items,
+          enabled: ctx.favoritesControls.getSnapshot(),
+        }),
         dispose,
       };
     }

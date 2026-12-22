@@ -18,7 +18,9 @@ const loaderSource = readFileSync(loaderPath, 'utf8');
 
 const graph = {
   revision: 'r1',
-  entries: [{ id: 'renderer', name: '@app/renderer', dependencies: [] }],
+  entries: [
+    { id: 'renderer', name: '@app/renderer', dependencies: [] },
+  ],
 };
 
 it('maps each configured package to its root import', () => {
@@ -31,18 +33,25 @@ it('maps each configured package to its root import', () => {
 it('maps enabled nested leaves once and excludes Loader builtins', () => {
   const source = renderWebBootVirtualModule({
     revision: 'nested',
-    entries: [{
-      id: 'group',
-      name: 'cordis:group',
-      dependencies: [],
-      group: true,
-      config: [
-        { id: 'first', name: 'plugin', dependencies: [] },
-        { id: 'duplicate', name: 'plugin', dependencies: [] },
-        { id: 'builtin', name: 'cordis:loader', dependencies: [] },
-        { id: 'disabled', name: 'disabled-plugin', dependencies: [], disabled: true },
-      ],
-    }],
+    entries: [
+      {
+        id: 'group',
+        name: 'cordis:group',
+        dependencies: [],
+        group: true,
+        config: [
+          { id: 'first', name: 'plugin', dependencies: [] },
+          { id: 'duplicate', name: 'plugin', dependencies: [] },
+          { id: 'builtin', name: 'cordis:loader', dependencies: [] },
+          {
+            id: 'disabled',
+            name: 'disabled-plugin',
+            dependencies: [],
+            disabled: true,
+          },
+        ],
+      },
+    ],
   });
 
   expect(source.match(/import\("plugin"\)/g)).toHaveLength(1);
@@ -50,7 +59,14 @@ it('maps enabled nested leaves once and excludes Loader builtins', () => {
   expect(source).not.toContain('import("disabled-plugin")');
   expect(renderWebBootVirtualModule({
     revision: 'disabled',
-    entries: [{ id: 'disabled', name: 'installed-plugin', dependencies: [], disabled: true }],
+    entries: [
+      {
+        id: 'disabled',
+        name: 'installed-plugin',
+        dependencies: [],
+        disabled: true,
+      },
+    ],
   }, name => name === 'installed-plugin')).toContain('import("installed-plugin")');
 });
 
@@ -72,15 +88,37 @@ it('browserizes the official Loader unless the target is Node', () => {
 it('keeps SSR globals native while browserizing the client in a multi-environment app', () => {
   const plugin = cordisWebBoot({ target: 'auto' });
   const shared = Reflect.apply(plugin.config, undefined, []);
-  const server = Reflect.apply(plugin.configEnvironment, undefined, ['ssr', { consumer: 'server' }]);
-  const client = Reflect.apply(plugin.configEnvironment, undefined, ['client', { consumer: 'client' }]);
+  const server = Reflect.apply(plugin.configEnvironment, undefined, [
+    'ssr',
+    { consumer: 'server' },
+  ]);
+  const client = Reflect.apply(plugin.configEnvironment, undefined, [
+    'client',
+    { consumer: 'client' },
+  ]);
   expect(shared.define).toBeUndefined();
   expect(server?.define).toBeUndefined();
   expect(client.define['process.versions.node']).toBe('"0.0.0"');
-  expect(Reflect.apply(plugin.resolveId, { environment: { config: { consumer: 'client' } } }, ['node:module'])).toMatch(/node-module-stub\.ts$/);
-  expect(Reflect.apply(plugin.resolveId, { environment: { config: { consumer: 'server' } } }, ['node:module'])).toBeUndefined();
-  expect(Reflect.apply(plugin.transform, { environment: { config: { consumer: 'server' } } }, [loaderSource, loaderPath])).toBeUndefined();
-  const transformed = Reflect.apply(plugin.transform, { environment: { config: { consumer: 'client' } } }, [loaderSource, loaderPath]);
+  expect(Reflect.apply(plugin.resolveId, {
+    environment: {
+      config: { consumer: 'client' },
+    },
+  }, ['node:module'])).toMatch(/node-module-stub\.ts$/);
+  expect(Reflect.apply(plugin.resolveId, {
+    environment: {
+      config: { consumer: 'server' },
+    },
+  }, ['node:module'])).toBeUndefined();
+  expect(Reflect.apply(plugin.transform, {
+    environment: {
+      config: { consumer: 'server' },
+    },
+  }, [loaderSource, loaderPath])).toBeUndefined();
+  const transformed = Reflect.apply(plugin.transform, {
+    environment: {
+      config: { consumer: 'client' },
+    },
+  }, [loaderSource, loaderPath]);
   expect(transformed).not.toContain('new Function(');
   const scan = client.optimizeDeps.rolldownOptions.plugins[0];
   expect(Reflect.apply(scan.transform, undefined, [loaderSource, loaderPath])).not.toContain('new Function(');
@@ -123,12 +161,20 @@ it('removes the eager Loader evaluator during browser dependency optimization', 
 
 it('emits the same graph as cordis.boot.json', () => {
   const output: unknown[] = [];
-  emitWebBootGraph({ emitFile: (file) => {
-    output.push(file);
-    return 'graph';
-  } }, graph);
+  emitWebBootGraph({
+    emitFile: (file) => {
+      output.push(file);
+      return 'graph';
+    },
+  }, graph);
 
-  expect(output).toEqual([{ type: 'asset', fileName: 'cordis.boot.json', source: JSON.stringify(graph, null, 2) }]);
+  expect(output).toEqual([
+    {
+      type: 'asset',
+      fileName: 'cordis.boot.json',
+      source: JSON.stringify(graph, null, 2),
+    },
+  ]);
 });
 
 it('resolves a supplied virtual module id', () => {
@@ -143,8 +189,13 @@ it('keeps manifests separate when multiple hosts share a Vite build', () => {
   const output: unknown[] = [];
   try {
     for (const host of ['web', 'desktop']) {
-      const plugin = cordisWebBoot({ configPath: join(root, 'cordis.yml'), manifestFileName: `${host}.boot.json` });
-      Reflect.apply(plugin.generateBundle, { emitFile: (file: unknown) => output.push(file) }, []);
+      const plugin = cordisWebBoot({
+        configPath: join(root, 'cordis.yml'),
+        manifestFileName: `${host}.boot.json`,
+      });
+      Reflect.apply(plugin.generateBundle, {
+        emitFile: (file: unknown) => output.push(file),
+      }, []);
     }
     expect(output).toEqual(['web', 'desktop'].map(host => ({
       type: 'asset',
@@ -163,7 +214,9 @@ it('resolves the default boot config from the consuming Vite root', () => {
   const plugin = cordisWebBoot();
 
   try {
-    Reflect.apply(plugin.configResolved, undefined, [{ root }]);
+    Reflect.apply(plugin.configResolved, undefined, [
+      { root },
+    ]);
     expect(Reflect.apply(plugin.load, undefined, ['\0virtual:cordis-boot'])).toContain('"entries":[]');
   }
   finally {
@@ -184,14 +237,26 @@ it('reloads the virtual boot graph when its boot config changes', () => {
   const send = vi.fn();
 
   try {
-    Reflect.apply(plugin.configureServer, undefined, [{ watcher: { add } }]);
+    Reflect.apply(plugin.configureServer, undefined, [
+      {
+        watcher: { add },
+      },
+    ]);
     expect(add).toHaveBeenCalledWith(configPath);
     expect(Reflect.apply(plugin.load, undefined, [resolvedVirtualModuleId])).not.toContain('@react-cordis/renderer');
     writeFileSync(configPath, '- id: i18n\n  name: \'@react-cordis/i18n\'\n- id: renderer\n  name: \'@react-cordis/renderer\'\n');
-    Reflect.apply(plugin.handleHotUpdate, undefined, [{
-      file: configPath,
-      server: { moduleGraph: { getModuleById: () => module, invalidateModule }, ws: { send } },
-    }]);
+    Reflect.apply(plugin.handleHotUpdate, undefined, [
+      {
+        file: configPath,
+        server: {
+          moduleGraph: {
+            getModuleById: () => module,
+            invalidateModule,
+          },
+          ws: { send },
+        },
+      },
+    ]);
 
     expect(invalidateModule).toHaveBeenCalledWith(module);
     expect(send).toHaveBeenCalledWith({ type: 'full-reload' });
@@ -207,13 +272,21 @@ it('reloads when an application patch changes', () => {
   const root = mkdtempSync(join(import.meta.dirname, '.cordis-vite-patch-'));
   const configPath = join(root, 'cordis.yml');
   const patchPath = join(root, 'app.patch.yml');
-  const plugin = cordisWebBoot({ configPath, patches: ['./app.patch.yml'] });
+  const plugin = cordisWebBoot({
+    configPath,
+    patches: ['./app.patch.yml'],
+  });
   const module = { id: '\0virtual:cordis-boot' };
   const invalidateModule = vi.fn();
   const send = vi.fn();
   const server = {
-    watcher: { add: vi.fn() },
-    moduleGraph: { getModuleById: () => module, invalidateModule },
+    watcher: {
+      add: vi.fn(),
+    },
+    moduleGraph: {
+      getModuleById: () => module,
+      invalidateModule,
+    },
     ws: { send },
   };
   writeFileSync(configPath, '[]');
@@ -222,7 +295,9 @@ it('reloads when an application patch changes', () => {
   try {
     Reflect.apply(plugin.configureServer, undefined, [server]);
     Reflect.apply(plugin.load, undefined, [module.id]);
-    Reflect.apply(plugin.handleHotUpdate, undefined, [{ file: patchPath, server }]);
+    Reflect.apply(plugin.handleHotUpdate, undefined, [
+      { file: patchPath, server },
+    ]);
     expect(invalidateModule).toHaveBeenCalledWith(module);
     expect(send).toHaveBeenCalledWith({ type: 'full-reload' });
   }
@@ -237,16 +312,30 @@ function metadataFixture() {
   const configPath = join(root, 'cordis.yml');
   const manifestPath = join(root, 'node_modules/plugin/package.json');
   mkdirSync(join(root, 'node_modules/plugin'), { recursive: true });
-  const manifest = { name: 'plugin', exports: { '.': './index.ts' } };
+  const manifest = {
+    name: 'plugin',
+    exports: { '.': './index.ts' },
+  };
   writeFileSync(manifestPath, JSON.stringify(manifest));
   writeFileSync(configPath, '- id: plugin\n  name: plugin\n');
   const plugin = cordisWebBoot({ configPath });
   const module = { id: '\0virtual:cordis-boot' };
   const invalidateModule = vi.fn();
   const send = vi.fn();
-  const watcher = Object.assign(new EventEmitter(), { add: vi.fn() });
-  const server = { watcher, moduleGraph: { getModuleById: () => module, invalidateModule }, ws: { send } };
-  watcher.on('change', file => Reflect.apply(plugin.handleHotUpdate, undefined, [{ file, server }]));
+  const watcher = Object.assign(new EventEmitter(), {
+    add: vi.fn(),
+  });
+  const server = {
+    watcher,
+    moduleGraph: {
+      getModuleById: () => module,
+      invalidateModule,
+    },
+    ws: { send },
+  };
+  watcher.on('change', file => Reflect.apply(plugin.handleHotUpdate, undefined, [
+    { file, server },
+  ]));
   Reflect.apply(plugin.configureServer, undefined, [server]);
   return {
     root,
@@ -257,7 +346,9 @@ function metadataFixture() {
     send,
     invalidateModule,
     load: () => Reflect.apply(plugin.load, undefined, [module.id]) as string,
-    changeConfig: () => Reflect.apply(plugin.handleHotUpdate, undefined, [{ file: configPath, server }]),
+    changeConfig: () => Reflect.apply(plugin.handleHotUpdate, undefined, [
+      { file: configPath, server },
+    ]),
     close: () => Reflect.apply(plugin.closeBundle, undefined, []),
   };
 }
@@ -268,10 +359,14 @@ it('resolves Node builtins separately in real Vite client and SSR environments',
   const server = await createServer({
     root: app.root,
     configFile: false,
-    plugins: [cordisWebBoot({ configPath: app.configPath, target: 'auto' })],
+    plugins: [
+      cordisWebBoot({ configPath: app.configPath, target: 'auto' }),
+    ],
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
-    environments: { ssr: { consumer: 'server' } },
+    environments: {
+      ssr: { consumer: 'server' },
+    },
     logLevel: 'silent',
   });
   try {
@@ -292,13 +387,22 @@ it('refreshes metadata under node_modules and recovers from invalid or deleted m
   try {
     const initial = app.load();
     const previous = app.send.mock.calls.length;
-    writeFileSync(app.manifestPath, JSON.stringify({ ...app.manifest, cordis: { inject: ['missing'] } }));
+    writeFileSync(app.manifestPath, JSON.stringify({
+      ...app.manifest,
+      cordis: {
+        inject: ['missing'],
+      },
+    }));
     await vi.waitFor(() => expect(app.send.mock.calls.length).toBeGreaterThan(previous), { timeout: 3000 });
     expect(app.invalidateModule).toHaveBeenCalled();
     expect(app.send).toHaveBeenLastCalledWith({ type: 'full-reload' });
     expect(() => app.load()).toThrow('injects inactive package');
 
-    for (const content of ['{', null, JSON.stringify(app.manifest)]) {
+    for (const content of [
+      '{',
+      null,
+      JSON.stringify(app.manifest),
+    ]) {
       const before = app.send.mock.calls.length;
       if (content === null)
         rmSync(app.manifestPath);
@@ -361,7 +465,9 @@ it('updates dependency metadata with Vite default dependency optimization enable
   const server = await createServer({
     root: app.root,
     configFile: false,
-    plugins: [cordisWebBoot({ configPath: app.configPath })],
+    plugins: [
+      cordisWebBoot({ configPath: app.configPath }),
+    ],
     server: { middlewareMode: true, ws: false, watch: null },
     logLevel: 'silent',
   });
@@ -370,7 +476,12 @@ it('updates dependency metadata with Vite default dependency optimization enable
     const before = await server.transformRequest('virtual:cordis-boot');
     expect(before?.code).toContain('/node_modules/.vite/deps/');
     expect(before?.code).toContain('"entries":[{"id":"plugin"');
-    writeFileSync(app.manifestPath, JSON.stringify({ ...app.manifest, cordis: { inject: ['provider'] } }));
+    writeFileSync(app.manifestPath, JSON.stringify({
+      ...app.manifest,
+      cordis: {
+        inject: ['provider'],
+      },
+    }));
     await vi.waitFor(async () => {
       const after = await server.transformRequest('virtual:cordis-boot');
       expect(after?.code).toContain('"entries":[{"id":"provider"');
@@ -395,7 +506,10 @@ it('discovers dependencies behind a virtual boot module before browser requests'
   mkdirSync(join(root, 'node_modules/dep'), { recursive: true });
   mkdirSync(join(root, 'workspace-plugin'));
   symlinkSync(join(root, 'workspace-plugin'), join(root, 'node_modules/plugin'), 'dir');
-  writeFileSync(join(root, 'workspace-plugin/package.json'), JSON.stringify({ name: 'plugin', exports: { '.': './index.js' } }));
+  writeFileSync(join(root, 'workspace-plugin/package.json'), JSON.stringify({
+    name: 'plugin',
+    exports: { '.': './index.js' },
+  }));
   writeFileSync(join(root, 'workspace-plugin/index.js'), 'export { value } from "dep";');
   writeFileSync(join(root, 'node_modules/dep/package.json'), JSON.stringify({ name: 'dep', main: './index.js' }));
   writeFileSync(join(root, 'node_modules/dep/index.js'), 'exports.value = 42;');
@@ -405,7 +519,9 @@ it('discovers dependencies behind a virtual boot module before browser requests'
   const server = await createServer({
     root,
     configFile: false,
-    plugins: [cordisWebBoot({ virtualModuleId: 'virtual:custom-boot' })],
+    plugins: [
+      cordisWebBoot({ virtualModuleId: 'virtual:custom-boot' }),
+    ],
     server: { middlewareMode: true, ws: false, watch: null },
     logLevel: 'silent',
   });

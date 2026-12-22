@@ -11,7 +11,11 @@ it('disposes the request plugins when a real Start SSR stream finishes or its re
   const server = await createServer({
     root: resolve(import.meta.dirname, '..'),
     configFile: false,
-    plugins: [cordisWebBoot({ target: 'auto' }), tanstackStart(), react()],
+    plugins: [
+      cordisWebBoot({ target: 'auto' }),
+      tanstackStart(),
+      react(),
+    ],
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
     logLevel: 'silent',

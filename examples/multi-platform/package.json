@@ -16,8 +16,10 @@
     "test": "pnpm -w exec vitest run examples/multi-platform",
     "typecheck": "pnpm --filter '@examples/multi-platform*' exec tsc --noEmit"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
     "@examples/multi-platform-browser-storage": "workspace:*",
     "@examples/multi-platform-desktop-storage": "workspace:*",
     "@examples/multi-platform-favorites": "workspace:*",

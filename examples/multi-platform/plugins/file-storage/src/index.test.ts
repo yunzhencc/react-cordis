@@ -22,7 +22,12 @@ it('keeps existing files, isolates documents, and restricts the renderer to allo
     await bridge.write('favorites', '[]');
     expect(await bridge.read('notes')).toBe('a note');
     expect(await readFile(join(directory, 'favorites.json'), 'utf8')).toBe('[]');
-    for (const name of ['../secret', 'a/b', 'con', 'credentials'])
+    for (const name of [
+      '../secret',
+      'a/b',
+      'con',
+      'credentials',
+    ])
       await expect(bridge.write(name, 'bad')).rejects.toThrow();
     await expect(bridge.write('favorites', 1 as unknown as string)).rejects.toThrow();
     await expect(bridge.write('favorites', 'x'.repeat(4 * 1024 * 1024 + 1))).rejects.toThrow();

@@ -29,11 +29,16 @@ it('authorizes the host main frame and removes IPC handlers when the plugin stop
   const onReady = vi.fn();
   const onClosed = vi.fn();
   ctx.provide('desktopHost', { contents, onReady, onClosed });
-  const fiber = ctx.plugin(storageIpc, { allowedNames: ['favorites'] });
+  const fiber = ctx.plugin(storageIpc, {
+    allowedNames: ['favorites'],
+  });
   await fiber.await();
   try {
     const event = { sender: contents, senderFrame: contents.mainFrame };
-    for (const forbidden of [{ ...event, sender: {} }, { ...event, senderFrame: {} }]) {
+    for (const forbidden of [
+      { ...event, sender: {} },
+      { ...event, senderFrame: {} },
+    ]) {
       expect(() => ipc.listeners.get('product:ready')!(forbidden)).toThrow('来源');
       expect(() => ipc.listeners.get('product:closed')!(forbidden)).toThrow('来源');
       expect(() => ipc.handlers.get('storage:read')!(forbidden, 'favorites')).toThrow('来源');

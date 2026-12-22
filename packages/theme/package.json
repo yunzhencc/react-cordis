@@ -6,7 +6,7 @@
     ".": "./src/index.ts",
     "./theme": "./src/theme.ts"
   },
-  "dependencies": {
+  "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.1"
   }
 }

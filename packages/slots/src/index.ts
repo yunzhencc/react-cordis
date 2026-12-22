@@ -91,9 +91,15 @@ export class SlotCore {
 
     const entry: StoredEntry = {
       component,
-      ...(options.id === undefined ? {} : { id: options.id }),
-      ...(options.order === undefined ? {} : { order: options.order }),
-      ...(children === undefined ? {} : { children }),
+      ...(options.id === undefined
+        ? {}
+        : { id: options.id }),
+      ...(options.order === undefined
+        ? {}
+        : { order: options.order }),
+      ...(children === undefined
+        ? {}
+        : { children }),
       live: true,
       sequence: this.sequence++,
     };
@@ -231,7 +237,11 @@ export class SlotCore {
   private record(name: string): SlotRecord {
     let slot = this.records.get(name);
     if (!slot) {
-      slot = { entries: [], epoch: 0, listeners: new Set() };
+      slot = {
+        entries: [],
+        epoch: 0,
+        listeners: new Set(),
+      };
       this.records.set(name, slot);
     }
     return slot;
@@ -258,12 +268,23 @@ function copyEntry(entry: StoredEntry): SlotEntry {
   return {
     sequence: entry.sequence,
     component: entry.component,
-    ...(entry.id === undefined ? {} : { id: entry.id }),
-    ...(entry.order === undefined ? {} : { order: entry.order }),
-    ...(entry.children === undefined ? {} : { children: copyMap(entry.children) }),
+    ...(entry.id === undefined
+      ? {}
+      : { id: entry.id }),
+    ...(entry.order === undefined
+      ? {}
+      : { order: entry.order }),
+    ...(entry.children === undefined
+      ? {}
+      : {
+          children: copyMap(entry.children),
+        }),
   };
 }
 
 function copyMap(children: SlotMap | undefined): SlotMap | undefined {
-  return children && Object.fromEntries(Object.entries(children).map(([name, spec]) => [name, { ...spec }]));
+  return children && Object.fromEntries(Object.entries(children).map(([name, spec]) => [
+    name,
+    { ...spec },
+  ]));
 }

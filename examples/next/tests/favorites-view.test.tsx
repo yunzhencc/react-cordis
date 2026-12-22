@@ -42,7 +42,10 @@ it('skips unchanged list work on parent updates while retaining data and local s
     await act(async () => pendingRemove);
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
 
-    const updated = [...items, { title: 'New article', url: 'https://example.com/new' }];
+    const updated = [
+      ...items,
+      { title: 'New article', url: 'https://example.com/new' },
+    ];
     await act(async () => root.render(<FavoritesView items={updated} service={service} />));
     expect(container.querySelectorAll('li')).toHaveLength(101);
     expect(container.textContent).toContain('New article');

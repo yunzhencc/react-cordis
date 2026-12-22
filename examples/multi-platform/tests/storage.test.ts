@@ -47,7 +47,14 @@ it.each(['browser', 'native', 'file', 'desktop'] as const)('%s preserves named d
   try {
     expect(ctx.storage).toBeDefined();
     const storage = ctx.storage;
-    for (const name of ['../secret', 'a/b', '', 'CON', 'con', 'a'.repeat(65)])
+    for (const name of [
+      '../secret',
+      'a/b',
+      '',
+      'CON',
+      'con',
+      'a'.repeat(65),
+    ])
       expect(() => storage.open(name)).toThrow();
     const favorites = ctx.storage.open('favorites');
     const notes = ctx.storage.open('notes');

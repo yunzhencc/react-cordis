@@ -39,18 +39,24 @@ export function renderWebBootVirtualModule(graph: WebBootGraph, isAvailable: (na
     }
   };
   markDisabled(graph.entries);
-  const modules = [...new Set(flattenWebBootEntries(graph.entries)
-    .filter(entry => !entry.group
-      && !entry.name.startsWith('cordis:')
-      && (!disabledIds.has(entry.id) || isAvailable(entry.name)))
-    .map(entry => entry.name))];
+  const modules = [
+    ...new Set(flattenWebBootEntries(graph.entries)
+      .filter(entry => !entry.group
+        && !entry.name.startsWith('cordis:')
+        && (!disabledIds.has(entry.id) || isAvailable(entry.name)))
+      .map(entry => entry.name)),
+  ];
   const loaders = modules.map((name, index) => `const load${index} = () => import(${JSON.stringify(name)});`).join('\n');
   const registry = modules.map((name, index) => `  [${JSON.stringify(name)}, load${index}],`).join('\n');
   return `${loaders}\nexport const graph = ${JSON.stringify(graph)};\nexport const registry = new Map([\n${registry}\n]);\n`;
 }
 
 export function emitWebBootGraph(bundle: Pick<Rolldown.PluginContext, 'emitFile'>, graph: WebBootGraph, fileName = 'cordis.boot.json') {
-  bundle.emitFile({ fileName, source: JSON.stringify(graph, null, 2), type: 'asset' });
+  bundle.emitFile({
+    fileName,
+    source: JSON.stringify(graph, null, 2),
+    type: 'asset',
+  });
 }
 
 export function cordisWebBoot({
@@ -119,23 +125,29 @@ export function cordisWebBoot({
         rolldownOptions: {
           // Vite's scanner externalizes virtual IDs. Expose the boot imports
           // to it so plugin dependencies are found before the browser loads.
-          plugins: [{
-            name: 'cordis-web-boot-scan',
-            resolveId(id) {
-              if (browser && id === 'node:module')
-                return fileURLToPath(new URL('./node-module-stub.ts', import.meta.url));
-              if (id === virtualModuleId)
-                return resolvedVirtualModuleId;
+          plugins: [
+            {
+              name: 'cordis-web-boot-scan',
+              resolveId(id) {
+                if (browser && id === 'node:module')
+                  return fileURLToPath(new URL('./node-module-stub.ts', import.meta.url));
+                if (id === virtualModuleId)
+                  return resolvedVirtualModuleId;
+              },
+              load(id) {
+                if (id === resolvedVirtualModuleId) {
+                  return {
+                    code: renderGraph(),
+                    moduleType: 'js',
+                  };
+                }
+              },
+              transform(code, id) {
+                if (browser && isOfficialLoaderPath(id))
+                  return removeEagerLoaderEvaluator(code);
+              },
             },
-            load(id) {
-              if (id === resolvedVirtualModuleId)
-                return { code: renderGraph(), moduleType: 'js' };
-            },
-            transform(code, id) {
-              if (browser && isOfficialLoaderPath(id))
-                return removeEagerLoaderEvaluator(code);
-            },
-          }],
+          ],
         },
       },
     } satisfies EnvironmentOptions;
@@ -143,13 +155,24 @@ export function cordisWebBoot({
 
   return {
     name: 'cordis-web-boot',
-    enforce: target === 'auto' ? 'pre' : undefined,
+    enforce: target === 'auto'
+      ? 'pre'
+      : undefined,
     config() {
       return {
-        ...(target === 'auto' ? {} : environmentConfig(target === 'browser')),
+        ...(target === 'auto'
+          ? {}
+          : environmentConfig(target === 'browser')),
         ...(target === 'browser'
           ? {
-              resolve: { alias: [{ find: /^node:module$/, replacement: fileURLToPath(new URL('./node-module-stub.ts', import.meta.url)) }] },
+              resolve: {
+                alias: [
+                  {
+                    find: /^node:module$/,
+                    replacement: fileURLToPath(new URL('./node-module-stub.ts', import.meta.url)),
+                  },
+                ],
+              },
             }
           : {}),
       };

@@ -27,7 +27,9 @@ export class BootFailure extends Error {
     readonly stage: 'registry' | 'import' | 'activate',
     cause: unknown,
   ) {
-    super(`web boot ${stage} failed for ${entryId}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    super(`web boot ${stage} failed for ${entryId}: ${cause instanceof Error
+      ? cause.message
+      : String(cause)}`, { cause });
   }
 }
 
@@ -51,8 +53,12 @@ export async function activateWebBootGraph(ctx: Context, graph: WebBootGraph, re
     // Official Loader owns entry lifecycle; the bundler registry owns code arrival.
     loader.internal = {
       import: async (name: string) => {
-        const candidates = starting ? moduleEntries(graph.entries, name) : [];
-        const entryId = candidates.length === 1 ? candidates[0]! : name;
+        const candidates = starting
+          ? moduleEntries(graph.entries, name)
+          : [];
+        const entryId = candidates.length === 1
+          ? candidates[0]!
+          : name;
         const importer = registry.get(name);
         try {
           if (!importer)
@@ -66,7 +72,9 @@ export async function activateWebBootGraph(ctx: Context, graph: WebBootGraph, re
           const detail = candidates.length > 1
             ? new Error(`module ${name}, configured candidate entries: ${candidates.join(', ')}: ${String(cause)}`, { cause })
             : cause;
-          const error = cause instanceof BootFailure ? cause : new BootFailure(entryId, 'import', detail);
+          const error = cause instanceof BootFailure
+            ? cause
+            : new BootFailure(entryId, 'import', detail);
           fail(error);
           throw error;
         }
@@ -92,9 +100,13 @@ export async function activateWebBootGraph(ctx: Context, graph: WebBootGraph, re
       const fiber = entry.fiber;
       if (fiber?.state === ACTIVE)
         continue;
-      const missing = fiber ? Object.keys(fiber.inject).filter(name => fiber.ctx.get(name) === undefined) : [];
+      const missing = fiber
+        ? Object.keys(fiber.inject).filter(name => fiber.ctx.get(name) === undefined)
+        : [];
       throw new BootFailure(entry.id, 'activate', new Error(
-        missing.length ? `missing services: ${missing.join(', ')}` : 'plugin did not become active',
+        missing.length
+          ? `missing services: ${missing.join(', ')}`
+          : 'plugin did not become active',
       ));
     }
     stopWatching();
@@ -114,14 +126,20 @@ function moduleEntries(entries: readonly WebBootEntry[], name: string): string[]
     ? []
     : entry.group
       ? moduleEntries(entry.config as readonly WebBootEntry[], name)
-      : entry.name === name ? [entry.id] : []);
+      : entry.name === name
+        ? [entry.id]
+        : []);
 }
 
 function loaderEntry(entry: WebBootEntry): EntryOptions {
   const { dependencies: _, ...options } = entry;
   return {
     ...options,
-    ...(entry.group ? { config: (entry.config as unknown as WebBootEntry[]).map(loaderEntry) } : {}),
+    ...(entry.group
+      ? {
+          config: (entry.config as unknown as WebBootEntry[]).map(loaderEntry),
+        }
+      : {}),
   };
 }
 
@@ -143,7 +161,9 @@ export async function bootWebApp({ container, graph, registry }: BootWebAppOptio
   }
   catch (error) {
     await disposeFibers(fibers);
-    const failure = error instanceof BootFailure ? error : new BootFailure('unknown', 'activate', error);
+    const failure = error instanceof BootFailure
+      ? error
+      : new BootFailure('unknown', 'activate', error);
     renderBootFailure(container, failure);
     throw failure;
   }

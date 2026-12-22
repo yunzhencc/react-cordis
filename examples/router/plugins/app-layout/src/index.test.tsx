@@ -29,7 +29,12 @@ async function bootLayout(Component = EmptyPage) {
   await routerFiber.await();
   const layout = ctx.plugin({ inject, apply });
   await layout.await();
-  ctx.routes.register({ id: 'page', parentId: 'app-layout', index: true, Component });
+  ctx.routes.register({
+    id: 'page',
+    parentId: 'app-layout',
+    index: true,
+    Component,
+  });
 
   return {
     ctx,

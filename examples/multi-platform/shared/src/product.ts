@@ -23,7 +23,12 @@ export async function bootProduct({ graph, registry }: { graph: WebBootGraph; re
     if (!ctx.favoritesControls || !ctx.slots)
       throw new Error('启动配置缺少收藏控制或插槽服务');
     await ctx.favoritesControls.ready();
-    return { ctx, favoritesControls: ctx.favoritesControls, owner: ctx.slots.createRootOwner(), dispose };
+    return {
+      ctx,
+      favoritesControls: ctx.favoritesControls,
+      owner: ctx.slots.createRootOwner(),
+      dispose,
+    };
   }
   catch (error) {
     await dispose();

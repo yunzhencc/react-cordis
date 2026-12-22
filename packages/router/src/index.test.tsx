@@ -65,7 +65,9 @@ async function bootRouterWithSettingsSlot() {
         parentId: 'app-layout',
         path: 'settings',
         Component: Settings,
-        children: { 'settings.section': { kind: 'list', scope: 'root' } },
+        children: {
+          'settings.section': { kind: 'list', scope: 'root' },
+        },
       }));
       ctx.slots.inject('settings.section', () => ctx.slots.register(
         { name: 'settings.section', id: 'appearance' },
@@ -100,7 +102,12 @@ describe('router host', () => {
         </main>
       ),
     });
-    const definition = { id: 'settings', parentId: 'shell', path: 'settings', Component: Page };
+    const definition = {
+      id: 'settings',
+      parentId: 'shell',
+      path: 'settings',
+      Component: Page,
+    };
     const remove = ctx.routes.register(definition);
     try {
       await act(async () => {
@@ -127,13 +134,17 @@ describe('router host', () => {
   it('does not hide a route slot declaration conflict behind a render fallback', async () => {
     window.history.replaceState({}, '', '/settings');
     const { ctx, container, dispose } = await boot();
-    const owner = ctx.slots.createOwner('existing', { 'settings.section': { kind: 'list', scope: 'root' } });
+    const owner = ctx.slots.createOwner('existing', {
+      'settings.section': { kind: 'list', scope: 'root' },
+    });
     ctx.routes.register({
       id: 'settings',
       parentId: 'app-layout',
       path: 'settings',
       Component: () => <Slot name="settings.section" />,
-      children: { 'settings.section': { kind: 'list', scope: 'root' } },
+      children: {
+        'settings.section': { kind: 'list', scope: 'root' },
+      },
     });
     try {
       await expect(act(async () => {
@@ -164,7 +175,11 @@ describe('router host', () => {
 
   it('rejects children below an index route instead of dropping them', async () => {
     const { ctx, dispose } = await boot();
-    ctx.routes.register({ id: 'index-parent', index: true, Component: () => null });
+    ctx.routes.register({
+      id: 'index-parent',
+      index: true,
+      Component: () => null,
+    });
 
     expect(() => ctx.routes.register({
       id: 'child',
@@ -222,7 +237,9 @@ describe('router host', () => {
       parentId: 'app-layout',
       path: 'settings',
       Component: First,
-      children: { 'settings.first': { kind: 'single', scope: 'root' } },
+      children: {
+        'settings.first': { kind: 'single', scope: 'root' },
+      },
     });
     let unmount!: () => void;
 
@@ -239,7 +256,9 @@ describe('router host', () => {
         parentId: 'app-layout',
         path: 'settings',
         Component: Second,
-        children: { 'settings.second': { kind: 'single', scope: 'root' } },
+        children: {
+          'settings.second': { kind: 'single', scope: 'root' },
+        },
       });
     });
 

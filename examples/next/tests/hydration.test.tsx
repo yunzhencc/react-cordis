@@ -10,7 +10,12 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 it('renders plugin data before JS, hydrates without mismatch, and toggles the live plugin', async () => {
   const starts = vi.spyOn(runtimeModule, 'startPlugins');
-  const initial = { enabled: true, items: [{ title: 'SSR article', url: 'https://example.com/article' }] };
+  const initial = {
+    enabled: true,
+    items: [
+      { title: 'SSR article', url: 'https://example.com/article' },
+    ],
+  };
   const tree = <StrictMode><PluginProvider initial={initial}><PluginPanel /></PluginProvider></StrictMode>;
   const html = renderToString(tree);
   expect(html).toContain('SSR article');
@@ -20,7 +25,9 @@ it('renders plugin data before JS, hydrates without mismatch, and toggles the li
   const errors: unknown[] = [];
   let root!: ReturnType<typeof hydrateRoot>;
   await act(async () => {
-    root = hydrateRoot(container, tree, { onRecoverableError: error => errors.push(error) });
+    root = hydrateRoot(container, tree, {
+      onRecoverableError: error => errors.push(error),
+    });
   });
   try {
     const toggle = () => container.querySelector<HTMLButtonElement>('button[aria-pressed]')!;

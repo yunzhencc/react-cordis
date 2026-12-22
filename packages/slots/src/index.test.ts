@@ -19,7 +19,9 @@ const Null = () => null;
 describe('slotCore', () => {
   it.each(['register', 'declare'] as const)('rolls back %s and descendants even when rollback observers throw', (method) => {
     const core = new SlotCore();
-    core.declare({ stable: { kind: 'list', scope: 'root' } });
+    core.declare({
+      stable: { kind: 'list', scope: 'root' },
+    });
     core.register({ name: 'stable', id: 'existing' }, Null);
     const failure = new Error('activation failed');
     const children = {
@@ -29,7 +31,12 @@ describe('slotCore', () => {
     let disposeDescendant = () => {};
     const stopFirst = core.subscribeDeclaration('first', () => {
       if (core.spec('first')) {
-        disposeDescendant = core.register({ name: 'first', children: { nested: { kind: 'single', scope: 'root' } } }, Null);
+        disposeDescendant = core.register({
+          name: 'first',
+          children: {
+            nested: { kind: 'single', scope: 'root' },
+          },
+        }, Null);
         core.register({ name: 'nested' }, Null);
         throw failure;
       }
@@ -59,8 +66,18 @@ describe('slotCore', () => {
 
   it('cascades a declarer disposal through descendants and contributions', () => {
     const core = new SlotCore();
-    const disposeFrame = core.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
-    core.register({ name: 'host', children: { row: { kind: 'list', scope: 'root' } } }, Null);
+    const disposeFrame = core.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
+    core.register({
+      name: 'host',
+      children: {
+        row: { kind: 'list', scope: 'root' },
+      },
+    }, Null);
     core.register({ name: 'row', id: 'theme' }, Null);
 
     disposeFrame();
@@ -73,13 +90,28 @@ describe('slotCore', () => {
     const core = new SlotCore();
 
     expect(() => core.register({ name: 'missing' }, Null)).toThrow('not declared');
-    core.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
-    expect(() => core.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null)).toThrow('duplicate declaration');
+    core.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
+    expect(() => core.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null)).toThrow('duplicate declaration');
   });
 
   it('requires ids for lists and preserves registration order for equal orders', () => {
     const core = new SlotCore();
-    core.register({ name: 'root', children: { row: { kind: 'list', scope: 'root' } } }, Null);
+    core.register({
+      name: 'root',
+      children: {
+        row: { kind: 'list', scope: 'root' },
+      },
+    }, Null);
 
     // @ts-expect-error JavaScript callers still receive runtime validation.
     expect(() => core.register({ name: 'row' }, Null)).toThrow('requires an id');
@@ -94,7 +126,12 @@ describe('slotCore', () => {
     const core = new SlotCore();
     const changes: number[] = [];
     const unsubscribe = core.subscribeDeclaration('host', () => changes.push(core.declarationEpoch('host')));
-    const dispose = core.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
+    const dispose = core.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
 
     expect(core.declarationEpoch('host')).toBe(1);
     dispose();
@@ -113,7 +150,12 @@ describe('slotCore', () => {
     core.subscribeDeclaration('first', () => {
       siblingDeclared = core.spec('second') !== undefined;
       try {
-        core.register({ name: 'first', children: { second: { kind: 'single', scope: 'root' } } }, Null);
+        core.register({
+          name: 'first',
+          children: {
+            second: { kind: 'single', scope: 'root' },
+          },
+        }, Null);
       }
       catch (error) {
         duplicateRejected = error instanceof Error && error.message.includes('duplicate declaration');
@@ -133,11 +175,26 @@ describe('slotCore', () => {
 
   it('closes a declaration before descendant listeners can register into it', () => {
     const core = new SlotCore();
-    const disposeFrame = core.register({ name: 'root', children: { host: { kind: 'single', scope: 'root' } } }, Null);
-    core.register({ name: 'host', children: { row: { kind: 'list', scope: 'root' } } }, Null);
+    const disposeFrame = core.register({
+      name: 'root',
+      children: {
+        host: { kind: 'single', scope: 'root' },
+      },
+    }, Null);
+    core.register({
+      name: 'host',
+      children: {
+        row: { kind: 'list', scope: 'root' },
+      },
+    }, Null);
     core.subscribeDeclaration('row', () => {
       if (!core.spec('row')) {
-        expect(() => core.register({ name: 'host', children: { leaked: { kind: 'list', scope: 'root' } } }, Null)).toThrow('not declared');
+        expect(() => core.register({
+          name: 'host',
+          children: {
+            leaked: { kind: 'list', scope: 'root' },
+          },
+        }, Null)).toThrow('not declared');
       }
     });
 
