@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@examples/multi-platform-favorites-repository": "workspace:*",

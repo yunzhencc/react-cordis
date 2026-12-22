@@ -11,10 +11,8 @@
     "build": "pnpm generate && next build",
     "start": "next start --port 3002"
   },
-  "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.2.1"
-  },
   "dependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
     "@examples/multi-platform-favorites": "workspace:*",
     "@examples/multi-platform-favorites-controls": "workspace:*",
     "@react-cordis/boot": "workspace:*",

@@ -245,6 +245,9 @@ importers:
 
   examples/basic:
     dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/basic-page':
         specifier: workspace:*
         version: link:plugins/page
@@ -282,6 +285,9 @@ importers:
 
   examples/i18n:
     dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/i18n-greeting':
         specifier: workspace:*
         version: link:plugins/greeting
@@ -375,11 +381,10 @@ importers:
         version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
 
   examples/multi-platform:
-    dependencies:
-      '@deepseek-ai/cordis':
-        specifier: ^4.2.1
-        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
     devDependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-browser-storage':
         specifier: workspace:*
         version: link:plugins/browser-storage
@@ -450,7 +455,7 @@ importers:
   examples/multi-platform/apps/desktop:
     dependencies:
       '@deepseek-ai/cordis':
-        specifier: ^4.2.1
+        specifier: 4.2.1
         version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-desktop-storage':
         specifier: workspace:*
@@ -525,6 +530,9 @@ importers:
 
   examples/multi-platform/apps/mobile:
     dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-favorites':
         specifier: workspace:*
         version: link:../../plugins/favorites
@@ -604,6 +612,9 @@ importers:
 
   examples/multi-platform/apps/web:
     dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-browser-storage':
         specifier: workspace:*
         version: link:../../plugins/browser-storage
@@ -874,7 +885,7 @@ importers:
   examples/next:
     dependencies:
       '@deepseek-ai/cordis':
-        specifier: ^4.2.1
+        specifier: 4.2.1
         version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-favorites':
         specifier: workspace:*
@@ -910,6 +921,9 @@ importers:
 
   examples/router:
     dependencies:
+      '@deepseek-ai/cordis':
+        specifier: 4.2.1
+        version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/router-app-layout':
         specifier: workspace:*
         version: link:plugins/app-layout
@@ -1143,7 +1157,7 @@ importers:
   examples/tanstack-start:
     dependencies:
       '@deepseek-ai/cordis':
-        specifier: ^4.2.1
+        specifier: 4.2.1
         version: 4.2.1(@deepseek-ai/cordis-plugin-include@1.2.1)(@deepseek-ai/cordis-plugin-loader@1.2.1)
       '@examples/multi-platform-favorites':
         specifier: workspace:*
